@@ -9,6 +9,9 @@ import "package:get_it/get_it.dart";
 import "package:signals/signals_flutter.dart";
 
 import "package:chenron/base_dirs/schema.dart";
+import "package:chenron/features/browser_extension/service/extension_access.dart";
+import "package:chenron/features/browser_extension/service/extension_api.dart";
+import "package:chenron/features/browser_extension/service/extension_server.dart";
 import "package:chenron/features/settings/coordinator/settings_coordinator.dart";
 import "package:chenron/features/settings/service/config_service.dart";
 import "package:chenron/features/settings/service/data_settings_service.dart";
@@ -102,6 +105,12 @@ void locatorSetup() {
             configLifecycle:
                 locator.get<Signal<ConfigDatabaseLifecycle>>().value,
           ));
+
+  // --- Browser extension ---
+  locator.registerLazySingleton<ExtensionAccess>(
+    () => ExtensionAccess(ExtensionServer(ExtensionApi())),
+    dispose: (access) => access.dispose(),
+  );
 
   // --- Activity tracking ---
   locator.registerLazySingleton<ActivityTracker>(() => ActivityTracker(

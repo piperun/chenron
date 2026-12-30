@@ -1,0 +1,156 @@
+:root {
+  color-scheme: light dark;
+  --surface: light-dark(#fdfbff, #1b1b1f);
+  --text: light-dark(#1b1b1f, #e5e1e6);
+  --muted: light-dark(#5b5964, #aaa7b3);
+  --line: light-dark(#cac6d2, #47464f);
+  --chip: light-dark(#efecf6, #2b2a31);
+  --accent: light-dark(#5b4ba8, #c6bfff);
+  --on-accent: light-dark(#ffffff, #2a1b75);
+  --error: light-dark(#b3261e, #ffb4ab);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  width: 360px;
+  margin: 0;
+  padding: 16px;
+  background: var(--surface);
+  color: var(--text);
+  font: 14px/1.4 system-ui, sans-serif;
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 15px;
+  font-weight: 600;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+#page-url {
+  color: var(--muted);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+form,
+section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+form,
+#message,
+#retry {
+  margin-top: 16px;
+}
+
+form {
+  gap: 16px;
+}
+
+#connect {
+  gap: 8px;
+}
+
+label {
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.notice {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--chip);
+}
+
+.error {
+  color: var(--error);
+}
+
+.success {
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chips:empty {
+  display: none;
+}
+
+button {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.chip {
+  max-width: 100%;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--chip);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.primary,
+.chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.primary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

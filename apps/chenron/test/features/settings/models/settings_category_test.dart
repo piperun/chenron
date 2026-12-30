@@ -9,6 +9,7 @@ void main() {
         SettingsCategory.storage,
         SettingsCategory.archive,
         SettingsCategory.importExport,
+        SettingsCategory.browserExtension,
         SettingsCategory.tags,
       ]);
     });

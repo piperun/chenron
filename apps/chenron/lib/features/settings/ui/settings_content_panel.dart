@@ -1,3 +1,4 @@
+import "package:chenron/features/browser_extension/ui/browser_extension_settings.dart";
 import "package:chenron/features/settings/models/settings_category.dart";
 import "package:chenron/features/settings/ui/archive/archive_settings.dart";
 import "package:chenron/features/settings/ui/import_export/import_export_settings.dart";
@@ -82,6 +83,7 @@ class _SettingsCategoryContent extends StatelessWidget {
       SettingsCategory.backup => const BackupSettings(),
       SettingsCategory.archive => const ArchiveSettingsPanel(),
       SettingsCategory.importExport => const ImportExportSettingsPanel(),
+      SettingsCategory.browserExtension => const BrowserExtensionSettings(),
       SettingsCategory.tags => const TagManagementSettings(),
       // Parent categories: show first child's content as fallback
       SettingsCategory.appearance => const ThemeSettingsPanel(),

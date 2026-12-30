@@ -14,6 +14,7 @@ enum SettingsCategory {
   storage,
   archive,
   importExport,
+  browserExtension,
   tags,
   // Sub-categories of appearance
   theme,
@@ -33,6 +34,7 @@ enum SettingsCategory {
         backup => "Backup",
         archive => "Archive",
         importExport => "Import & Export",
+        browserExtension => "Browser Extension",
         tags => "Tags",
       };
 
@@ -46,6 +48,7 @@ enum SettingsCategory {
         backup => Icons.backup_outlined,
         archive => Icons.archive_outlined,
         importExport => Icons.import_export,
+        browserExtension => Icons.extension_outlined,
         tags => Icons.sell_outlined,
       };
 
@@ -59,6 +62,7 @@ enum SettingsCategory {
         backup => Icons.backup,
         archive => Icons.archive,
         importExport => Icons.import_export,
+        browserExtension => Icons.extension,
         tags => Icons.sell,
       };
 
