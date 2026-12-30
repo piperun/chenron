@@ -40,7 +40,7 @@ class SuggestionsOverlay extends StatefulWidget {
 
 class _SuggestionsOverlayState extends State<SuggestionsOverlay> {
   final LayerLink _layerLink = LayerLink();
-  final FocusNode _focusNode = FocusNode();
+  final GlobalKey _selectedKey = GlobalKey();
   // Shared TapRegion id so taps inside either the search bar or the overlay
   // don't count as "outside".
   final Object _tapGroup = Object();
@@ -79,7 +79,6 @@ class _SuggestionsOverlayState extends State<SuggestionsOverlay> {
     _disposeQueryEffect();
     _removeOverlay();
     _debouncer.dispose();
-    _focusNode.dispose();
     super.dispose();
   }
 
@@ -154,29 +153,49 @@ class _SuggestionsOverlayState extends State<SuggestionsOverlay> {
     }
   }
 
-  void _handleKeyEvent(KeyEvent event) {
-    if (event is! KeyDownEvent && event is! KeyRepeatEvent) return;
-    if (_overlayEntry == null || _suggestions.isEmpty) return;
+  /// Keys used here are reported as handled, so Enter on a suggestion doesn't
+  /// submit the search as well and the arrows don't move the caret.
+  KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    if (_overlayEntry == null || _suggestions.isEmpty) {
+      return KeyEventResult.ignored;
+    }
 
     if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
-      setState(() {
-        _selectedIndex = (_selectedIndex + 1).clamp(0, _suggestions.length - 1);
-      });
-      _overlayEntry?.markNeedsBuild();
+      _moveSelection(1);
     } else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
-      setState(() {
-        _selectedIndex = (_selectedIndex - 1).clamp(0, _suggestions.length - 1);
-      });
-      _overlayEntry?.markNeedsBuild();
-    } else if (event.logicalKey == LogicalKeyboardKey.enter) {
-      if (_selectedIndex >= 0 && _selectedIndex < _suggestions.length) {
-        _suggestions[_selectedIndex].onTap();
-      }
+      _moveSelection(-1);
+    } else if (event.logicalKey == LogicalKeyboardKey.enter &&
+        _selectedIndex >= 0 &&
+        _selectedIndex < _suggestions.length) {
+      _suggestions[_selectedIndex].onTap();
     } else if (event.logicalKey == LogicalKeyboardKey.escape) {
       _dismissedQuery = _lastQuery;
       _removeOverlay();
       _selectedIndex = -1;
+    } else {
+      return KeyEventResult.ignored;
     }
+    return KeyEventResult.handled;
+  }
+
+  void _moveSelection(int by) {
+    setState(() {
+      _selectedIndex = (_selectedIndex + by).clamp(0, _suggestions.length - 1);
+    });
+    _overlayEntry?.markNeedsBuild();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final selected = _selectedKey.currentContext;
+      if (selected == null || !selected.mounted) return;
+      for (final policy in const [
+        ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      ]) {
+        unawaited(Scrollable.ensureVisible(selected, alignmentPolicy: policy));
+      }
+    });
   }
 
   void _showOverlay() {
@@ -237,6 +256,7 @@ class _SuggestionsOverlayState extends State<SuggestionsOverlay> {
                           // assertion and gets us proper ink-splash behavior
                           // for free.
                           return Padding(
+                            key: isSelected ? _selectedKey : null,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 6,
                               vertical: 2,
@@ -285,7 +305,9 @@ class _SuggestionsOverlayState extends State<SuggestionsOverlay> {
   }
 
   void _removeOverlay() {
-    _overlayEntry?.remove();
+    _overlayEntry
+      ?..remove()
+      ..dispose();
     _overlayEntry = null;
   }
 
@@ -301,8 +323,9 @@ class _SuggestionsOverlayState extends State<SuggestionsOverlay> {
       },
       child: CompositedTransformTarget(
         link: _layerLink,
-        child: KeyboardListener(
-          focusNode: _focusNode,
+        child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
           onKeyEvent: _handleKeyEvent,
           child: widget.child,
         ),
