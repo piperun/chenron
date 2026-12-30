@@ -1,13 +1,21 @@
 import "package:flutter/material.dart";
 import "package:database/database.dart";
 
-import "package:chenron/utils/validation/tag_validator.dart";
+import "package:chenron/shared/suggestions/filing_context.dart";
+import "package:chenron/shared/suggestions/tag_input.dart";
 
-class TagsSection extends StatefulWidget {
+class TagsSection extends StatelessWidget {
   final List<Tag> tags;
   final bool isEditing;
+
+  /// Called with the name of the new tag.
   final ValueChanged<String> onTagAdded;
+
+  /// Called with the id of the removed tag.
   final ValueChanged<String> onTagRemoved;
+
+  /// Ranks the suggested tags. Null for no suggestions.
+  final FilingContext? filing;
 
   const TagsSection({
     super.key,
@@ -15,90 +23,31 @@ class TagsSection extends StatefulWidget {
     required this.isEditing,
     required this.onTagAdded,
     required this.onTagRemoved,
+    this.filing,
   });
-
-  @override
-  State<TagsSection> createState() => _TagsSectionState();
-}
-
-class _TagsSectionState extends State<TagsSection> {
-  final TextEditingController _controller = TextEditingController();
-  String? _errorText;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _handleAddTag() {
-    final parts = _controller.text
-        .split(",")
-        .map((s) => s.trim().toLowerCase())
-        .where((s) => s.isNotEmpty)
-        .toList();
-    if (parts.isEmpty) return;
-
-    for (final tag in parts) {
-      final validationError = TagValidator.validateTag(tag);
-      if (validationError != null) {
-        setState(() => _errorText = validationError);
-        return;
-      }
-      if (widget.tags.any((t) => t.name == tag)) {
-        setState(() => _errorText = "Tag '$tag' already exists");
-        return;
-      }
-    }
-
-    for (final tag in parts) {
-      widget.onTagAdded(tag);
-    }
-    _controller.clear();
-    setState(() => _errorText = null);
-  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final idsByName = {for (final tag in tags) tag.name: tag.id};
 
     return InfoSection(
       title: "Tags",
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (widget.isEditing) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _controller,
-                    decoration: InputDecoration(
-                      hintText: "tag1, tag2, tag3",
-                      border: const OutlineInputBorder(),
-                      prefixIcon: const Icon(Icons.tag),
-                      errorText: _errorText,
-                      isDense: true,
-                    ),
-                    onSubmitted: (_) => _handleAddTag(),
-                    onChanged: (_) {
-                      if (_errorText != null) {
-                        setState(() => _errorText = null);
-                      }
-                    },
-                  ),
-                ),
-                const SizedBox(width: 8),
-                FilledButton.icon(
-                  onPressed: _handleAddTag,
-                  icon: const Icon(Icons.add, size: 18),
-                  label: const Text("Add"),
-                ),
-              ],
+          if (isEditing) ...[
+            TagInput(
+              tags: idsByName.keys.toSet(),
+              onTagAdded: onTagAdded,
+              onTagRemoved: (name) => onTagRemoved(idsByName[name]!),
+              filing: filing,
+              isDense: true,
+              keyPrefix: "item_detail",
             ),
-            const SizedBox(height: 12),
+            if (tags.isEmpty) const SizedBox(height: 12),
           ],
-          if (widget.tags.isEmpty)
+          if (tags.isEmpty)
             Text(
               "No tags",
               style: TextStyle(
@@ -107,31 +56,11 @@ class _TagsSectionState extends State<TagsSection> {
                 fontStyle: FontStyle.italic,
               ),
             )
-          else
+          else if (!isEditing)
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: widget.tags.map((tag) {
-                if (widget.isEditing) {
-                  return InputChip(
-                    label: Text("#${tag.name}"),
-                    onDeleted: () => widget.onTagRemoved(tag.id),
-                    deleteIconColor: theme.colorScheme.error,
-                    backgroundColor: theme.colorScheme.secondaryContainer,
-                    labelStyle: TextStyle(
-                      color: theme.colorScheme.onSecondaryContainer,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                      side: BorderSide(
-                        color: theme.colorScheme.secondary
-                            .withValues(alpha: 0.5),
-                      ),
-                    ),
-                  );
-                }
-                return ReadOnlyTagChip(tag: tag);
-              }).toList(),
+              children: tags.map((tag) => ReadOnlyTagChip(tag: tag)).toList(),
             ),
         ],
       ),

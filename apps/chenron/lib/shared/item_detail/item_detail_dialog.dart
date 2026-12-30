@@ -8,6 +8,7 @@ import "package:chenron/locator.dart";
 import "package:chenron/shared/errors/user_error_message.dart";
 import "package:chenron/shared/item_detail/item_detail_data.dart";
 import "package:chenron/shared/item_detail/item_detail_service.dart";
+import "package:chenron/shared/suggestions/filing_context.dart";
 import "package:chenron/shared/ui/folder_picker.dart";
 import "package:chenron/utils/safe_async.dart";
 import "package:chenron/shared/item_detail/components/detail_header.dart";
@@ -127,6 +128,11 @@ class _ItemDetailDialogState extends State<ItemDetailDialog> {
     if (ok == true) await _loadData();
   }
 
+  FilingContext _filingFor(ItemDetailData data) => FilingContext.of(
+        urls: [data.url ?? ""],
+        folderIds: data.parentFolders.map((f) => f.id),
+      );
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -192,12 +198,17 @@ class _ItemDetailDialogState extends State<ItemDetailDialog> {
                         isEditing: _isEditing,
                         onTagAdded: _handleAddTag,
                         onTagRemoved: _handleRemoveTag,
+                        filing: _filingFor(_data!),
                       ),
                       const SizedBox(height: 12),
                       FolderPicker(
                         initialFolders: _data!.parentFolders,
                         readOnly: !_isEditing,
                         allowEmpty: true,
+                        filing: _filingFor(_data!),
+                        movingFolderId: widget.itemType == FolderItemType.folder
+                            ? widget.itemId
+                            : null,
                         onFoldersSelected: (folders) {
                           final currentIds =
                               _data!.parentFolders.map((f) => f.id).toSet();

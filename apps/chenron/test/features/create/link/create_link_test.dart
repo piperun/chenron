@@ -3,8 +3,21 @@ import "package:flutter_test/flutter_test.dart";
 import "package:chenron/features/create/link/pages/create_link.dart";
 import "package:chenron_mockups/chenron_mockups.dart";
 import "package:database/database.dart";
+import "package:database/features.dart";
+import "package:flutter/services.dart";
 import "package:signals/signals.dart";
 import "package:get_it/get_it.dart";
+import "package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart";
+
+/// For tests that put a link into the table: TrinaGrid's scroll bars don't
+/// dispose their notifiers and animations.
+final _ignoreGridLeaks = LeakTesting.settings.withIgnored(
+  notDisposed: {
+    "ChangeNotifier": null,
+    "CurvedAnimation": null,
+    "_NullElement": null,
+  },
+);
 
 class _MockAppDatabaseLifecycle extends AppDatabaseLifecycle {
   final AppDatabase _injected;
@@ -84,6 +97,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
     }
 
+    /// Lets the reachability check of added links time out.
+    Future<void> finishValidation(WidgetTester tester) =>
+        tester.pump(const Duration(seconds: 4));
+
     group("Rendering", () {
       testWidgets("shows AppBar with title", (tester) async {
         await pumpPage(tester);
@@ -127,18 +144,15 @@ void main() {
       testWidgets("can add a valid URL", (tester) async {
         await pumpPage(tester);
 
-        final urlField = find.byKey(const Key("link_input_single_url_field"));
-        if (urlField.evaluate().isNotEmpty) {
-          await tester.enterText(urlField, "https://example.com");
-          await tester.pump(const Duration(milliseconds: 300));
+        await tester.enterText(
+            find.byKey(const Key("link_input_single_url_field")),
+            "https://example.com");
+        await tester.tap(find.byKey(const Key("link_input_add_button")));
+        await tester.pump(const Duration(milliseconds: 300));
 
-          final addButton = find.byKey(const Key("link_input_add_button"));
-          if (addButton.evaluate().isNotEmpty) {
-            await tester.tap(addButton);
-            await tester.pump(const Duration(milliseconds: 300));
-          }
-        }
-      });
+        expect(find.text("Prepared Links (1)"), findsOneWidget);
+        await finishValidation(tester);
+      }, experimentalLeakTesting: _ignoreGridLeaks);
     });
 
     group("Duplicate URL rejection", () {
@@ -147,9 +161,6 @@ void main() {
 
         final urlField = find.byKey(const Key("link_input_single_url_field"));
         final addButton = find.byKey(const Key("link_input_add_button"));
-        if (urlField.evaluate().isEmpty || addButton.evaluate().isEmpty) {
-          return; // skip if keys not found
-        }
 
         // Add first URL
         await tester.enterText(urlField, "https://example.com");
@@ -164,16 +175,14 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
 
         expect(find.text("This URL has already been added"), findsOneWidget);
-      });
+        await finishValidation(tester);
+      }, experimentalLeakTesting: _ignoreGridLeaks);
 
       testWidgets("allows adding different URLs", (tester) async {
         await pumpPage(tester);
 
         final urlField = find.byKey(const Key("link_input_single_url_field"));
         final addButton = find.byKey(const Key("link_input_add_button"));
-        if (urlField.evaluate().isEmpty || addButton.evaluate().isEmpty) {
-          return; // skip if keys not found
-        }
 
         await tester.enterText(urlField, "https://one.com");
         await tester.pump(const Duration(milliseconds: 300));
@@ -186,7 +195,144 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
 
         expect(find.text("This URL has already been added"), findsNothing);
+        await finishValidation(tester);
+      }, experimentalLeakTesting: _ignoreGridLeaks);
+    });
+
+    group("Filing without the mouse", () {
+      final urlField = find.byKey(const Key("link_input_single_url_field"));
+
+      EditableText editable(WidgetTester tester, Finder field) =>
+          tester.widget<EditableText>(find.descendant(
+              of: field, matching: find.byType(EditableText)));
+
+      /// Loading and then showing something takes a frame each.
+      Future<void> settle(WidgetTester tester) async {
+        for (var i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+      }
+
+      Future<void> enter(WidgetTester tester) async {
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await settle(tester);
+      }
+
+      testWidgets("starts in the URL field and stays there", (tester) async {
+        await pumpPage(tester);
+        expect(editable(tester, urlField).focusNode.hasFocus, isTrue);
+
+        tester.testTextInput.enterText("https://example.com");
+        await enter(tester);
+
+        expect(find.text("Prepared Links (1)"), findsOneWidget);
+        expect(editable(tester, urlField).controller.text, isEmpty);
+        expect(editable(tester, urlField).focusNode.hasFocus, isTrue);
+        await finishValidation(tester);
+      }, experimentalLeakTesting: _ignoreGridLeaks);
+
+      testWidgets("keeps a rejected URL so it can be corrected",
+          (tester) async {
+        await pumpPage(tester);
+        tester.testTextInput.enterText("htps:/typo.example/long/path");
+        await enter(tester);
+
+        expect(find.text("Prepared Links (0)"), findsOneWidget);
+        expect(editable(tester, urlField).controller.text,
+            "htps:/typo.example/long/path");
       });
+
+      testWidgets("completes inline tags with the ones used on that site",
+          (tester) async {
+        await mockDb.database.createLink(
+          link: "https://code.example.com/a",
+          tags: [Metadata(value: "code", type: MetadataTypeEnum.tag)],
+        );
+        await mockDb.database.createLink(
+          link: "https://cooking.example.com/a",
+          tags: [Metadata(value: "food", type: MetadataTypeEnum.tag)],
+        );
+        await pumpPage(tester);
+
+        tester.testTextInput.enterText("https://code.example.com/b ");
+        await settle(tester);
+        tester.testTextInput.enterText("https://code.example.com/b #");
+        await settle(tester);
+        expect(find.text("used on this site"), findsOneWidget);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await settle(tester);
+        expect(editable(tester, urlField).controller.text,
+            "https://code.example.com/b #code ");
+
+        await enter(tester);
+        expect(find.text("Prepared Links (1)"), findsOneWidget);
+        await finishValidation(tester);
+      }, experimentalLeakTesting: _ignoreGridLeaks);
+
+      testWidgets("suggests the folder and tags of links from the same site",
+          (tester) async {
+        final code = await mockDb.createTestFolder(title: "Coding");
+        final link = await mockDb.database.createLink(
+          link: "https://code.example.com/a",
+          tags: [Metadata(value: "code", type: MetadataTypeEnum.tag)],
+        );
+        await mockDb.database.addItemToFolder(
+          itemId: link.linkId,
+          folderId: code,
+          type: FolderItemType.link,
+        );
+        final other = await mockDb.createTestFolder(title: "Bigger");
+        for (var i = 0; i < 3; i++) {
+          final item =
+              await mockDb.database.createLink(link: "https://$i.example.com");
+          await mockDb.database.addItemToFolder(
+            itemId: item.linkId,
+            folderId: other,
+            type: FolderItemType.link,
+          );
+        }
+        await pumpPage(tester);
+        await settle(tester);
+        final suggestions = find.descendant(
+          of: find.byKey(const Key("link_folder_picker")),
+          matching: find.byWidgetPredicate((w) =>
+              w is ActionChip && "${w.key}".contains("folder_suggestion")),
+        );
+        String first() =>
+            ((tester.widget<ActionChip>(suggestions.first)).label as Text)
+                .data!;
+        expect(first(), "Bigger");
+
+        tester.testTextInput.enterText("https://code.example.com/b");
+        await enter(tester);
+        expect(first(), "Coding");
+
+        // One click each files it: the folder replaces the preselected
+        // default, the tag goes to every link.
+        await tester.tap(suggestions.first);
+        await settle(tester);
+        await tester
+            .tap(find.byKey(const Key("global_tags_tag_suggestion_code")));
+        await settle(tester);
+        await tester.tap(find.byKey(const Key("create_link_save_button")));
+        await settle(tester);
+
+        final folder = (await mockDb.getFolder(code))!;
+        expect(
+          folder.items.whereType<LinkItem>().map((i) => i.url),
+          unorderedEquals(["https://code.example.com/a", "https://code.example.com/b"]),
+        );
+        final saved = await (mockDb.database.select(mockDb.database.links)
+              ..where((l) => l.path.equals("https://code.example.com/b")))
+            .getSingle();
+        expect(
+          (await mockDb.database.getParentFolders(itemId: saved.id))
+              .map((f) => f.title),
+          ["Coding"],
+        );
+        await finishValidation(tester);
+      }, experimentalLeakTesting: _ignoreGridLeaks);
     });
 
     group("Validation callbacks", () {

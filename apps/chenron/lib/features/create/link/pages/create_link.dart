@@ -1,3 +1,6 @@
+import "dart:async";
+
+import "package:chenron/shared/suggestions/filing_context.dart";
 import "package:chenron/shared/tag_section/tag_section.dart";
 import "package:flutter/material.dart";
 import "package:database/database.dart";
@@ -49,7 +52,9 @@ class _CreateLinkPageState extends State<CreateLinkPage> {
   final ItemTableNotifier<FolderItem> _tableNotifier =
       ItemTableNotifier<FolderItem>();
   late List<Folder> _selectedFolders;
-  final Map<String, String> _folderNameCache = {};
+
+  /// Every folder chosen so far, by id: the entries only store ids.
+  final Map<String, Folder> _knownFolders = {};
   String? _singleInputError;
   String? _generalError;
   late final void Function() _disposeEffect;
@@ -59,9 +64,7 @@ class _CreateLinkPageState extends State<CreateLinkPage> {
     super.initState();
     _notifier = CreateLinkNotifier();
     _selectedFolders = List.from(widget.initialFolders ?? []);
-    for (final f in _selectedFolders) {
-      _folderNameCache[f.id] = f.title;
-    }
+    _remember(_selectedFolders);
     if (_selectedFolders.isNotEmpty) {
       _notifier.setSelectedFolders(
         _selectedFolders.map((f) => f.id).toList(),
@@ -86,6 +89,18 @@ class _CreateLinkPageState extends State<CreateLinkPage> {
     super.dispose();
   }
 
+  void _remember(List<Folder> folders) {
+    for (final folder in folders) {
+      _knownFolders[folder.id] = folder;
+    }
+  }
+
+  /// Everything prepared so far, for ranking the page-wide suggestions.
+  FilingContext get _filing => FilingContext(
+        sites: _notifier.sites.value,
+        folderIds: _selectedFolders.map((f) => f.id).toSet(),
+      );
+
   @override
   Widget build(BuildContext context) {
     return SignalBuilder(builder: (context) {
@@ -98,6 +113,7 @@ class _CreateLinkPageState extends State<CreateLinkPage> {
                   IconButton(
                     key: const Key("create_link_save_button"),
                     icon: const Icon(Icons.save),
+                    tooltip: "Save",
                     onPressed: _saveLinks,
                   ),
                 ],
@@ -125,34 +141,31 @@ class _CreateLinkPageState extends State<CreateLinkPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      LinkFolderSection(
-                        selectedFolders: _selectedFolders,
-                        onFoldersChanged: (folders) {
-                          setState(() {
-                            _selectedFolders = folders;
-                            for (final f in folders) {
-                              _folderNameCache[f.id] = f.title;
-                            }
-                            _notifier.setSelectedFolders(
-                              folders.map((f) => f.id).toList(),
-                            );
-                          });
-                        },
-                      ),
+                      // The URL comes first: folders and tags are suggested by
+                      // what is used on its site.
                       LinkInputSection(
                         keyPrefix: "link_input",
                         mode: _notifier.inputMode,
                         onModeChanged: _notifier.setInputMode,
                         onAddSingle: _handleAddSingle,
                         onAddBulk: _handleAddBulk,
+                        folderIds: _filing.folderIds,
                         singleInputError: _singleInputError,
                         onErrorDismissed: () =>
                             setState(() => _singleInputError = null),
                       ),
-                      LinkArchiveToggle(
-                        value: _notifier.isArchiveMode,
-                        onChanged: (value) =>
-                            _notifier.setArchiveMode(value: value),
+                      LinkFolderSection(
+                        selectedFolders: _selectedFolders,
+                        filing: _filing,
+                        onFoldersChanged: (folders) {
+                          setState(() {
+                            _selectedFolders = folders;
+                            _remember(folders);
+                            _notifier.setSelectedFolders(
+                              folders.map((f) => f.id).toList(),
+                            );
+                          });
+                        },
                       ),
                       TagSection(
                         keyPrefix: "global_tags",
@@ -162,6 +175,12 @@ class _CreateLinkPageState extends State<CreateLinkPage> {
                         tags: _notifier.globalTags,
                         onTagAdded: _notifier.addGlobalTag,
                         onTagRemoved: _notifier.removeGlobalTag,
+                        filing: _filing,
+                      ),
+                      LinkArchiveToggle(
+                        value: _notifier.isArchiveMode,
+                        onChanged: (value) =>
+                            _notifier.setArchiveMode(value: value),
                       ),
                       ConstrainedBox(
                         constraints: BoxConstraints(
@@ -177,7 +196,8 @@ class _CreateLinkPageState extends State<CreateLinkPage> {
                             onDelete: _handleDelete,
                             onDeleteSelected: _handleDeleteSelected,
                             onClearAll: _handleClearAll,
-                            folderNames: _folderNameCache,
+                            folderNames: _knownFolders
+                                .map((id, f) => MapEntry(id, f.title)),
                             globalTags: _notifier.globalTags,
                           ),
                         ),
@@ -193,13 +213,14 @@ class _CreateLinkPageState extends State<CreateLinkPage> {
     });
   }
 
-  void _handleAddSingle(String input) {
+  /// Returns whether the link was added. If not, the reason is shown.
+  bool _handleAddSingle(String input) {
     final parsed = UrlParserService.parseSingleLine(input);
     if (parsed == null) {
       setState(() {
         _singleInputError = "Invalid input format";
       });
-      return;
+      return false;
     }
 
     // Validate URL
@@ -208,7 +229,7 @@ class _CreateLinkPageState extends State<CreateLinkPage> {
       setState(() {
         _singleInputError = urlError;
       });
-      return;
+      return false;
     }
 
     // Validate tags using TagValidator
@@ -217,7 +238,7 @@ class _CreateLinkPageState extends State<CreateLinkPage> {
       setState(() {
         _singleInputError = tagError;
       });
-      return;
+      return false;
     }
 
     // Clear any previous errors
@@ -233,8 +254,8 @@ class _CreateLinkPageState extends State<CreateLinkPage> {
       setState(() {
         _singleInputError = "This URL has already been added";
       });
-      return;
     }
+    return added;
   }
 
   void _handleAddBulk(String input, BulkValidationResult validationResult) {
@@ -284,18 +305,20 @@ class _CreateLinkPageState extends State<CreateLinkPage> {
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
         builder: (context) {
-          // Resolve entry's folderIds to Folder objects using the cache
-          final entryFolders = _selectedFolders
-              .where((f) => entry.folderIds.contains(f.id))
-              .toList();
+          final entryFolders = [
+            for (final id in entry.folderIds)
+              if (_knownFolders.containsKey(id)) _knownFolders[id]!,
+          ];
           return LinkEditBottomSheet(
             entry: entry,
             currentFolders: entryFolders,
             onSave: (updatedEntry, folders) {
-              for (final f in folders) {
-                _folderNameCache[f.id] = f.title;
-              }
+              _remember(folders);
               _notifier.updateEntry(key, updatedEntry);
+              if (updatedEntry.url != entry.url) {
+                // The old URL's status says nothing about the new one.
+                unawaited(_notifier.revalidateEntry(key));
+              }
               Navigator.pop(context);
             },
             onCancel: () => Navigator.pop(context),

@@ -1,16 +1,21 @@
 import "package:database/database.dart";
 import "package:flutter/material.dart";
 import "package:chenron/shared/section_card/section_card.dart";
+import "package:chenron/shared/suggestions/filing_context.dart";
 import "package:chenron/shared/ui/folder_picker.dart";
 
 class LinkFolderSection extends StatelessWidget {
   final List<Folder> selectedFolders;
   final ValueChanged<List<Folder>> onFoldersChanged;
 
+  /// Ranks the suggested folders.
+  final FilingContext filing;
+
   const LinkFolderSection({
     super.key,
     required this.selectedFolders,
     required this.onFoldersChanged,
+    this.filing = const FilingContext(),
   });
 
   @override
@@ -36,6 +41,7 @@ class LinkFolderSection extends StatelessWidget {
           key: const Key("link_folder_picker"),
           initialFolders: selectedFolders,
           onFoldersSelected: onFoldersChanged,
+          filing: filing,
         ),
       ],
     );

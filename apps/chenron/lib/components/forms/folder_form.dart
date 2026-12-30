@@ -1,5 +1,6 @@
 import "dart:async";
 import "package:chenron/shared/folder_input/folder_input_section.dart";
+import "package:chenron/shared/suggestions/filing_context.dart";
 import "package:chenron/shared/tag_section/tag_section.dart";
 import "package:chenron/shared/color_picker/color_picker_field.dart";
 import "package:chenron/features/create/folder/widgets/folder_parent_section.dart";
@@ -265,6 +266,12 @@ class _FolderFormState extends State<FolderForm> {
           tags: _tags,
           onTagAdded: _onTagAdded,
           onTagRemoved: _onTagRemoved,
+          filing: FilingContext.of(
+            folderIds: [
+              if (widget.existingFolder != null) widget.existingFolder!.id,
+              ..._selectedParentFolders.map((f) => f.id),
+            ],
+          ),
         ),
       ],
     );

@@ -1,4 +1,5 @@
 import "package:database/database.dart";
+import "package:database/features.dart";
 import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:chenron/shared/ui/folder_picker.dart";
@@ -129,29 +130,128 @@ void main() {
   });
 
   group("FolderPicker without initialFolders", () {
-    testWidgets("loads default folder from database", (tester) async {
-      await mockDb.createTestFolder(title: "default");
+    testWidgets("selects and reports the default folder", (tester) async {
+      await mockDb.createTestFolder(title: "AAA sorts first");
 
-      await tester.pumpWidget(buildPicker());
-      await tester.pumpAndSettle();
-
-      expect(find.text("default"), findsOneWidget);
-      expect(find.text("Add Folder"), findsOneWidget);
-    });
-
-    testWidgets("calls onFoldersSelected after loading from DB",
-        (tester) async {
-      List<Folder>? selectedFolders;
-      await mockDb.createTestFolder(title: "default");
-
+      List<Folder>? selected;
       await tester.pumpWidget(buildPicker(
-        onFoldersSelected: (folders) => selectedFolders = folders,
+        onFoldersSelected: (folders) => selected = folders,
       ));
       await tester.pumpAndSettle();
 
-      expect(selectedFolders, isNotNull);
-      expect(selectedFolders!.length, 1);
-      expect(selectedFolders!.first.title, "default");
+      expect(find.widgetWithText(Chip, "Default"), findsOneWidget);
+      expect(selected!.map((f) => f.title), ["Default"]);
+    });
+
+    for (final readOnly in [true, false]) {
+      testWidgets("leaves the selection empty when that is allowed "
+          "(readOnly: $readOnly)", (tester) async {
+        bool wasCalled = false;
+        await tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+            body: FolderPicker(
+              allowEmpty: true,
+              readOnly: readOnly,
+              onFoldersSelected: (_) => wasCalled = true,
+            ),
+          ),
+        ));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(Chip), findsNothing);
+        expect(wasCalled, isFalse);
+      });
+    }
+  });
+
+  group("FolderPicker typing", () {
+    final input = find.byKey(const Key("folder_folder_input"));
+
+    Iterable<String> chips(WidgetTester tester) => tester
+        .widgetList<Chip>(find.byType(Chip))
+        .map((chip) => (chip.label as Text).data!);
+
+    testWidgets("Enter adds the best match and keeps the focus",
+        (tester) async {
+      await mockDb.createTestFolder(title: "Work Projects");
+      await tester.pumpWidget(
+          buildPicker(initialFolders: [makeFolder("id-1", "My Folder")]));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(input, "proj");
+      await tester.pumpAndSettle();
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      expect(chips(tester), ["My Folder", "Work Projects"]);
+      final field = tester.state<EditableTextState>(
+          find.descendant(of: input, matching: find.byType(EditableText)));
+      expect(field.widget.focusNode.hasFocus, isTrue);
+      expect(field.widget.controller.text, isEmpty);
+    });
+
+    testWidgets("says so when nothing matches", (tester) async {
+      await tester.pumpWidget(
+          buildPicker(initialFolders: [makeFolder("id-1", "My Folder")]));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(input, "nowhere");
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining("No other folder matches"), findsOneWidget);
+      expect(chips(tester), ["My Folder"]);
+    });
+
+    testWidgets("the first pick replaces the automatic default, later ones add",
+        (tester) async {
+      await mockDb.createTestFolder(title: "Work Projects");
+      await mockDb.createTestFolder(title: "Recipes");
+      await tester.pumpWidget(buildPicker());
+      await tester.pumpAndSettle();
+      expect(chips(tester), ["Default"]);
+
+      await tester.tap(
+          find.byKey(const Key("folder_folder_suggestion_Work Projects")));
+      await tester.pumpAndSettle();
+      expect(chips(tester), ["Work Projects"]);
+
+      await tester
+          .tap(find.byKey(const Key("folder_folder_suggestion_Recipes")));
+      await tester.pumpAndSettle();
+      expect(chips(tester), ["Work Projects", "Recipes"]);
+    });
+
+    testWidgets("never offers a folder itself or what is below it",
+        (tester) async {
+      final parent = await mockDb.createTestFolder(title: "Parent folder");
+      final child = await mockDb.createTestFolder(title: "Child folder");
+      await mockDb.createTestFolder(title: "Other folder");
+      await mockDb.database.addItemToFolder(
+        itemId: child,
+        folderId: parent,
+        type: FolderItemType.folder,
+      );
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: FolderPicker(
+            allowEmpty: true,
+            movingFolderId: parent,
+            onFoldersSelected: (_) {},
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text("Other folder"), findsOneWidget);
+      expect(find.text("Parent folder"), findsNothing);
+      expect(find.text("Child folder"), findsNothing);
+
+      await tester.tap(find.text("Add Folder"));
+      await tester.pumpAndSettle();
+      expect(find.byType(CheckboxListTile), findsNWidgets(2));
+      expect(find.widgetWithText(CheckboxListTile, "Other folder"),
+          findsOneWidget);
+      expect(find.widgetWithText(CheckboxListTile, "Default"), findsOneWidget);
     });
   });
 
@@ -188,8 +288,6 @@ void main() {
   group("FolderSelectionDialog", () {
     testWidgets("opens selection dialog when Add Folder tapped",
         (tester) async {
-      await mockDb.createTestFolder(title: "default");
-
       await tester.pumpWidget(buildPicker());
       await tester.pumpAndSettle();
 
@@ -201,8 +299,6 @@ void main() {
     });
 
     testWidgets("Cancel closes dialog without changes", (tester) async {
-      await mockDb.createTestFolder(title: "default");
-
       int callCount = 0;
       await tester.pumpWidget(buildPicker(
         onFoldersSelected: (_) => callCount++,
@@ -221,15 +317,13 @@ void main() {
     });
 
     testWidgets("prevents deselecting last folder", (tester) async {
-      await mockDb.createTestFolder(title: "default");
-
       await tester.pumpWidget(buildPicker());
       await tester.pumpAndSettle();
 
       await tester.tap(find.text("Add Folder"));
       await tester.pumpAndSettle();
 
-      // "default" is the only folder and should be checked
+      // "Default" is the only folder and should be checked
       final checkbox = find.byType(CheckboxListTile).first;
       await tester.tap(checkbox);
       await tester.pumpAndSettle();
