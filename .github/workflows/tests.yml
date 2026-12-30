@@ -36,8 +36,27 @@ jobs:
           sudo apt-get update -y
           sudo apt-get install -y ninja-build libgtk-3-dev xvfb
 
+      # The dashpub packages come from Codeberg, which isn't always reachable.
+      # With the packages of an earlier run it is only needed when their pinned
+      # commits change.
+      - name: Restore packages
+        id: packages
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.PUB_CACHE }}
+          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-
+
       - name: Pub get (workspace)
         run: flutter pub get
+
+      # Right away, because a failing test would skip it at the end.
+      - name: Keep packages for the next run
+        if: steps.packages.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.PUB_CACHE }}
+          key: ${{ steps.packages.outputs.cache-primary-key }}
 
       # Run all package tests
       - name: Run all package tests
