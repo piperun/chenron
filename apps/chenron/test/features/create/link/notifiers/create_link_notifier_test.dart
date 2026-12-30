@@ -250,6 +250,36 @@ void main() {
           notifier.entries.first.folderIds, ["folder-1", "folder-2"]);
     });
 
+    test("prepared links follow the selected folders, unless edited", () {
+      notifier.setSelectedFolders(["folder-1"]);
+      notifier.addEntry(url: "https://a.example.com", validateAsync: false);
+      notifier.addEntry(url: "https://b.example.com", validateAsync: false);
+      notifier.addEntry(url: "https://c.example.com", validateAsync: false);
+      final [_, b, c] = notifier.entries;
+      notifier.updateEntry(b.key, b.copyWith(folderIds: ["own"]));
+      notifier.updateEntry(c.key, c.copyWith(tags: ["dart"]));
+
+      notifier.setSelectedFolders(["folder-2"]);
+
+      expect(notifier.entries.map((e) => e.folderIds), [
+        ["folder-2"],
+        ["own"],
+        ["folder-2"],
+      ]);
+    });
+
+    test("sites only changes when a new site comes in", () {
+      notifier.addEntry(url: "https://a.example.com/1", validateAsync: false);
+      final before = notifier.sites.value;
+      expect(before, {"a.example.com"});
+
+      notifier.addEntry(url: "https://a.example.com/2", validateAsync: false);
+      expect(notifier.sites.value, same(before));
+
+      notifier.addEntry(url: "https://b.example.com", validateAsync: false);
+      expect(notifier.sites.value, {"a.example.com", "b.example.com"});
+    });
+
     test("defaults to 'default' folder when none selected", () {
       notifier.addEntry(url: "https://example.com", validateAsync: false);
 

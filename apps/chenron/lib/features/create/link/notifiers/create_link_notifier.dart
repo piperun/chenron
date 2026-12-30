@@ -1,5 +1,6 @@
 import "package:flutter/foundation.dart";
 import "dart:async";
+import "package:database/features.dart";
 import "package:http/http.dart" as http;
 import "package:signals/signals.dart";
 import "package:chenron/features/create/link/models/link_entry.dart";
@@ -15,6 +16,9 @@ class CreateLinkNotifier {
   final Signal<List<String>> _selectedFolderIds = signal([]);
   final Signal<bool> _isArchiveMode = signal(false);
 
+  /// Entries whose folders were changed individually.
+  final Set<Key> _hasOwnFolders = {};
+
   /// True once [dispose] has run. `_validateEntry` may still be awaiting
   /// network IO when the notifier is torn down (e.g. test tearDown firing
   /// before `Future.wait` resolves) — in that window we must not write to
@@ -23,6 +27,18 @@ class CreateLinkNotifier {
   bool _disposed = false;
 
   late final Computed<bool> hasEntries = computed(() => _entries.value.isNotEmpty);
+
+  /// The sites of all entries, see [suggestionSiteOf]. Keeps its identity
+  /// while they stay the same, so validation progress doesn't notify.
+  late final Computed<Set<String>> sites = computed(() {
+    final current = _entries.value
+        .map((e) => _siteByUrl.putIfAbsent(e.url, () => suggestionSiteOf(e.url)))
+        .nonNulls
+        .toSet();
+    return setEquals(current, _lastSites) ? _lastSites : _lastSites = current;
+  });
+  final Map<String, String?> _siteByUrl = {};
+  Set<String> _lastSites = {};
 
   InputMode get inputMode => _inputMode.value;
   List<LinkEntry> get entries => List.unmodifiable(_entries.value);
@@ -42,9 +58,22 @@ class CreateLinkNotifier {
     }
   }
 
+  /// Changes the folders links go to by default. Prepared links follow along,
+  /// except those whose folders were edited one by one.
   void setSelectedFolders(List<String> folderIds) {
     _selectedFolderIds.value = folderIds;
+    if (_entries.value.isEmpty) return;
+    _entries.value = [
+      for (final entry in _entries.value)
+        _hasOwnFolders.contains(entry.key)
+            ? entry
+            : entry.copyWith(folderIds: _defaultFolderIds()),
+    ];
   }
+
+  List<String> _defaultFolderIds() => _selectedFolderIds.value.isEmpty
+      ? [defaultFolderPlaceholder]
+      : List.of(_selectedFolderIds.value);
 
   void addGlobalTag(String tag) {
     final cleanTag = tag.trim().toLowerCase();
@@ -86,9 +115,7 @@ class CreateLinkNotifier {
       key: UniqueKey(),
       url: trimmedUrl,
       tags: tags == null ? const [] : List.of(tags),
-      folderIds: _selectedFolderIds.value.isEmpty
-          ? ["default"]
-          : List.of(_selectedFolderIds.value),
+      folderIds: _defaultFolderIds(),
       isArchived: isArchived ?? _isArchiveMode.value,
       validationStatus: LinkValidationStatus.pending,
     );
@@ -133,9 +160,7 @@ class CreateLinkNotifier {
         key: UniqueKey(),
         url: trimmedUrl,
         tags: List.of(inlineTags),
-        folderIds: _selectedFolderIds.value.isEmpty
-            ? ["default"]
-            : List.of(_selectedFolderIds.value),
+        folderIds: _defaultFolderIds(),
         isArchived: _isArchiveMode.value,
         validationStatus: LinkValidationStatus.pending,
       ));
@@ -163,6 +188,10 @@ class CreateLinkNotifier {
     final current = _entries.value;
     final index = current.indexWhere((e) => e.key == key);
     if (index != -1) {
+      if (!setEquals(current[index].folderIds.toSet(),
+          updatedEntry.folderIds.toSet())) {
+        _hasOwnFolders.add(key);
+      }
       final newList = List<LinkEntry>.from(current);
       newList[index] = updatedEntry;
       _entries.value = newList;
@@ -340,5 +369,6 @@ class CreateLinkNotifier {
     _selectedFolderIds.dispose();
     _isArchiveMode.dispose();
     hasEntries.dispose();
+    sites.dispose();
   }
 }

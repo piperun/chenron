@@ -17,6 +17,8 @@ class LinkPersistenceService {
   LinkPersistenceService.withDeps({required AppDatabase appDatabase})
       : _resolveDb = (() => appDatabase);
 
+  /// Saves [entries], each into its own folders. Entries without any go into
+  /// [folderIds], or else into the default folder.
   Future<int> saveLinks({
     required List<LinkEntry> entries,
     required List<String> folderIds,
@@ -32,14 +34,16 @@ class LinkPersistenceService {
       }
     }
 
-    // No destination — a link with no folder would be unreachable, so save
-    // nothing (matches the "Saved 0 link(s)" contract callers rely on).
-    if (targetFolders.isEmpty) {
-      return 0;
-    }
-
     var savedCount = 0;
     for (final entry in entries) {
+      final ownFolders = entry.folderIds
+          .where((id) => id != defaultFolderPlaceholder)
+          .toList();
+      final destinations = ownFolders.isEmpty ? targetFolders : ownFolders;
+      // No destination — a link with no folder would be unreachable, so skip
+      // it (matches the "Saved 0 link(s)" contract callers rely on).
+      if (destinations.isEmpty) continue;
+
       final mergedTags = <String>{...entry.tags, ...globalTags};
       final tags = mergedTags.isNotEmpty
           ? mergedTags
@@ -59,7 +63,7 @@ class LinkPersistenceService {
         tags: tags,
       );
 
-      for (final folderId in targetFolders) {
+      for (final folderId in destinations) {
         await appDb.updateFolder(
           folderId,
           itemUpdates: CUD(
