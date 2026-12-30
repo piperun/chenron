@@ -161,8 +161,29 @@ jobs:
             chenron-${{ env.VERSION }}-linux-x64.tar.gz
             chenron-${{ env.VERSION }}-linux-x64.flatpak
 
+  package-extension:
+    needs: extract-version
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.extract-version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+
+      # No build step: the browsers load these files as they are.
+      - name: Create zip
+        run: |
+          git archive --format=zip \
+            --output="chenron-$VERSION-browser-extension.zip" \
+            HEAD:apps/browser_extension
+
+      - name: Upload extension artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-artifacts
+          path: chenron-${{ env.VERSION }}-browser-extension.zip
+
   create-release:
-    needs: [extract-version, build-windows, build-linux]
+    needs: [extract-version, build-windows, build-linux, package-extension]
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ needs.extract-version.outputs.version }}
@@ -185,16 +206,19 @@ jobs:
             |---|---|---|
             | Windows x64 | `chenron-${{ env.VERSION }}-windows-x64.zip` | `chenron-${{ env.VERSION }}-windows-x64.msix` |
             | Linux x64 | `chenron-${{ env.VERSION }}-linux-x64.tar.gz` | `chenron-${{ env.VERSION }}-linux-x64.flatpak` |
+            | Chrome, Edge, Firefox | `chenron-${{ env.VERSION }}-browser-extension.zip` | |
 
             ### Notes
             - **Windows MSIX**: Download `install-chenron.ps1` and the `.msix` into the same folder, then run the script in PowerShell as Admin. It installs the signing certificate and the app in one step.
             - **Linux Flatpak**: Install with `flatpak install chenron-${{ env.VERSION }}-linux-x64.flatpak`
             - **Zip/Tarball**: Extract and run the `chenron` binary directly (no signing needed).
+            - **Browser extension**: Saves the page you are on to Chenron. See [how to install and connect it](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/README.md#browser-extension).
           files: |
             chenron-${{ env.VERSION }}-windows-x64.zip
             chenron-${{ env.VERSION }}-windows-x64.msix
             install-chenron.ps1
             chenron-${{ env.VERSION }}-linux-x64.tar.gz
             chenron-${{ env.VERSION }}-linux-x64.flatpak
+            chenron-${{ env.VERSION }}-browser-extension.zip
           draft: false
           prerelease: false

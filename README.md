@@ -30,7 +30,10 @@ On macOS, use Cmd instead of Ctrl.
 Saves the page you are on, with tags and folders suggested for its site. It
 talks only to Chenron on the same computer, so Chenron has to be running.
 
-1. Install it from `apps/browser_extension`. It isn't in the browser stores yet.
+1. Download `chenron-<version>-browser-extension.zip` from the
+   [releases](https://github.com/piperun/chenron/releases) and extract it into a
+   folder you keep: the browser loads it from there. It isn't in the browser
+   stores yet.
    - Chrome, Edge: open `chrome://extensions`, turn on Developer mode, choose
      *Load unpacked* and pick the folder.
    - Firefox (140 or later): open `about:debugging#/runtime/this-firefox`,
@@ -41,6 +44,10 @@ talks only to Chenron on the same computer, so Chenron has to be running.
    code.
 
 From then on Alt+Shift+K and Enter saves a page.
+
+To update it, replace the files in the same folder and reload the extension on
+the browser's extensions page. When working on it, load `apps/browser_extension`
+instead of the zip.
 
 ## Who should use Chenron?
 
