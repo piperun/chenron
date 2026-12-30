@@ -91,6 +91,7 @@ class _FolderEditorState extends State<FolderEditor> {
                 actions: [
                   IconButton(
                     icon: const Icon(Icons.save),
+                    tooltip: "Save",
                     onPressed: canSave ? _handleSave : null,
                   ),
                 ],

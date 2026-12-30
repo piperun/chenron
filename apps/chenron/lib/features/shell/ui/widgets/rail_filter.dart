@@ -151,6 +151,7 @@ class _FilterOverlay extends StatelessWidget {
                   prefixIcon: const Icon(Icons.filter_list, size: 20),
                   suffixIcon: IconButton(
                     icon: const Icon(Icons.close, size: 18),
+                    tooltip: "Close filter",
                     onPressed: onClose,
                   ),
                   border: OutlineInputBorder(
