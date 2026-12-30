@@ -65,4 +65,3 @@ export "src/features/statistics/derived.dart";
 // Core utilities that users might need
 export "src/core/id.dart" show GlobalIdGenerator;
 export "src/core/convert.dart";
-export "src/core/payload.dart";

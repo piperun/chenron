@@ -1,6 +1,7 @@
 import "package:database/database.dart";
 import "package:flutter/material.dart";
 import "package:chenron/features/create/link/models/link_entry.dart";
+import "package:chenron/features/create/link/widgets/link_archive_toggle.dart";
 import "package:chenron/shared/bottom_sheet/bottom_sheet_scaffold.dart";
 import "package:chenron/shared/bottom_sheet/sheet_action_bar.dart";
 import "package:chenron/shared/suggestions/filing_context.dart";
@@ -13,12 +14,16 @@ class LinkEditBottomSheet extends StatefulWidget {
   final VoidCallback onCancel;
   final List<Folder> currentFolders;
 
+  /// Whether archive.org keys are set. Without them the switch is off.
+  final bool canArchive;
+
   const LinkEditBottomSheet({
     super.key,
     required this.entry,
     required this.onSave,
     required this.onCancel,
     required this.currentFolders,
+    required this.canArchive,
   });
 
   @override
@@ -114,6 +119,7 @@ class _LinkEditBottomSheetState extends State<LinkEditBottomSheet> {
             const SizedBox(height: 20),
             _ArchiveToggle(
               value: _isArchived,
+              canArchive: widget.canArchive,
               onChanged: (value) => setState(() => _isArchived = value),
             ),
           ],
@@ -178,10 +184,12 @@ class _UrlField extends StatelessWidget {
 
 class _ArchiveToggle extends StatelessWidget {
   final bool value;
+  final bool canArchive;
   final ValueChanged<bool> onChanged;
 
   const _ArchiveToggle({
     required this.value,
+    required this.canArchive,
     required this.onChanged,
   });
 
@@ -189,9 +197,11 @@ class _ArchiveToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     return SwitchListTile(
       title: const Text("Archive"),
-      subtitle: const Text("Archive this link when saved"),
-      value: value,
-      onChanged: onChanged,
+      subtitle: Text(canArchive
+          ? "Send this link to archive.org when it is saved"
+          : missingArchiveKeysHint),
+      value: canArchive && value,
+      onChanged: canArchive ? onChanged : null,
       contentPadding: EdgeInsets.zero,
     );
   }

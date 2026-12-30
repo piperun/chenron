@@ -50,6 +50,24 @@ extension BackgroundJobsCrudExtensions on AppDatabase {
     return id;
   }
 
+  /// Queues a link for archive.org and lets the app know. Does nothing if the
+  /// link is archived already or waiting to be.
+  Future<void> queueLinkForArchiving(String linkId) async {
+    final link = await (select(links)..where((l) => l.id.equals(linkId)))
+        .getSingleOrNull();
+    if (link == null || link.archiveOrgUrl != null) return;
+    if (await hasArchiveJob(
+        linkId: linkId, service: BackgroundJobService.archiveOrg)) {
+      return;
+    }
+    await enqueueArchiveJob(
+      linkId: linkId,
+      url: link.path,
+      service: BackgroundJobService.archiveOrg,
+    );
+    onArchiveJobEnqueued?.call();
+  }
+
   /// Get the next queued archive job (oldest first). Skips metadata-fetch
   /// entries — those are audit-log entries, not work to be processed.
   Future<BackgroundJob?> getNextQueuedArchiveJob() async {
@@ -88,6 +106,7 @@ extension BackgroundJobsCrudExtensions on AppDatabase {
       id: id,
       status: BackgroundJobStatus.queued,
     );
+    onArchiveJobEnqueued?.call();
   }
 
   /// Check if a queued or in-progress archive job already exists for this

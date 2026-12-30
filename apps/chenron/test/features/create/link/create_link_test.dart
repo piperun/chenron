@@ -1,12 +1,14 @@
 import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:chenron/features/create/link/pages/create_link.dart";
+import "package:chenron/features/settings/service/config_service.dart";
 import "package:chenron_mockups/chenron_mockups.dart";
 import "package:database/database.dart";
 import "package:database/features.dart";
 import "package:flutter/services.dart";
 import "package:signals/signals.dart";
 import "package:get_it/get_it.dart";
+import "package:drift/native.dart";
 import "package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart";
 
 /// For tests that put a link into the table: TrinaGrid's scroll bars don't
@@ -37,6 +39,15 @@ class _MockAppDatabaseLifecycle extends AppDatabaseLifecycle {
     required bool setupOnInit,
   }) =>
       throw UnimplementedError("Mock does not build databases");
+}
+
+class _MockConfigDatabaseLifecycle extends ConfigDatabaseLifecycle {
+  final ConfigDatabase _injected;
+
+  _MockConfigDatabaseLifecycle(this._injected);
+
+  @override
+  ConfigDatabase get configDatabase => _injected;
 }
 
 void main() {
@@ -332,6 +343,89 @@ void main() {
           ["Coding"],
         );
         await finishValidation(tester);
+      }, experimentalLeakTesting: _ignoreGridLeaks);
+    });
+
+    group("Archiving", () {
+      Future<void> useSettings({
+        required bool archiveNewLinks,
+        String? keys,
+      }) async {
+        final configDb = ConfigDatabase(
+          queryExecutor: NativeDatabase.memory(),
+          setupOnInit: true,
+        );
+        addTearDown(configDb.close);
+        await configDb.setup();
+        await configDb.updateUserConfig(
+          id: (await configDb.getUserConfig())!.data.id,
+          defaultArchiveOrg: archiveNewLinks,
+          archiveOrgS3AccessKey: keys,
+          archiveOrgS3SecretKey: keys,
+        );
+        GetIt.I.registerSingleton<Signal<ConfigDatabaseLifecycle>>(
+          signal(_MockConfigDatabaseLifecycle(configDb)),
+        );
+        GetIt.I.registerLazySingleton<ConfigService>(ConfigService.new);
+      }
+
+      final toggle = find.descendant(
+        of: find.byKey(const Key("archive_toggle_switch")),
+        matching: find.byType(Switch),
+      );
+      bool isOn(WidgetTester tester) => tester.widget<Switch>(toggle).value;
+
+      /// Adds a link, saves it and returns what is queued for archive.org.
+      Future<List<String>> save(WidgetTester tester) async {
+        await tester.enterText(
+          find.byKey(const Key("link_input_single_url_field")),
+          "https://code.example.com/a",
+        );
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.tap(find.byKey(const Key("create_link_save_button")));
+        for (var i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        final jobs = await mockDb.database.getAllBackgroundJobs();
+        await finishValidation(tester);
+        return jobs.map((job) => job.url).toList();
+      }
+
+      testWidgets("can't be switched on without keys", (tester) async {
+        await useSettings(archiveNewLinks: true);
+        await pumpPage(tester);
+
+        expect(isOn(tester), isFalse);
+        expect(tester.widget<Switch>(toggle).onChanged, isNull);
+        expect(await save(tester), isEmpty);
+      }, experimentalLeakTesting: _ignoreGridLeaks);
+
+      testWidgets("nothing is archived while it is off", (tester) async {
+        await useSettings(archiveNewLinks: false, keys: "key");
+        await pumpPage(tester);
+
+        expect(isOn(tester), isFalse);
+        expect(await save(tester), isEmpty);
+      }, experimentalLeakTesting: _ignoreGridLeaks);
+
+      testWidgets("follows the setting for new links", (tester) async {
+        await useSettings(archiveNewLinks: true, keys: "key");
+        await pumpPage(tester);
+
+        expect(isOn(tester), isTrue);
+        expect(await save(tester), ["https://code.example.com/a"]);
+      }, experimentalLeakTesting: _ignoreGridLeaks);
+
+      testWidgets("the page's switch overrides the setting", (tester) async {
+        await useSettings(archiveNewLinks: true, keys: "key");
+        await pumpPage(tester);
+        await tester.ensureVisible(toggle);
+        await tester.tap(toggle);
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(isOn(tester), isFalse);
+        expect(await save(tester), isEmpty);
       }, experimentalLeakTesting: _ignoreGridLeaks);
     });
 

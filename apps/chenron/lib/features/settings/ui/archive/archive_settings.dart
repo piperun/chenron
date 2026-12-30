@@ -14,9 +14,7 @@ class ArchiveSettingsPanel extends SignalWidget {
     final notifier = locator.get<SettingsCoordinator>().archive;
     final ArchiveSettings snapshot = notifier.current.value;
 
-    final bool s3KeysPresent =
-        (snapshot.archiveOrgS3AccessKey?.trim().isNotEmpty ?? false) &&
-            (snapshot.archiveOrgS3SecretKey?.trim().isNotEmpty ?? false);
+    final bool s3KeysPresent = snapshot.hasArchiveOrgKeys;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -27,28 +25,24 @@ class ArchiveSettingsPanel extends SignalWidget {
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: 8),
-        SwitchListTile(
-          title: const Text("Archive to archive.is by Default"),
-          subtitle: const Text(
-              "Automatically attempt archiving to archive.is for new items."),
-          value: snapshot.defaultArchiveIs,
-          onChanged: (value) {
-            notifier.update((s) => s.copyWith(defaultArchiveIs: value));
-            loggerGlobal.info(
-                "ArchiveSettingsPanel", "Default archive.is changed: $value");
-          },
+        // Nothing sends links to archive.is yet, so don't pretend otherwise.
+        const SwitchListTile(
+          title: Text("Archive to archive.is by Default"),
+          subtitle: Text("Not available yet."),
+          value: false,
+          onChanged: null,
         ),
         SwitchListTile(
           title: const Text("Archive to archive.org by Default"),
           subtitle: Text(
             s3KeysPresent
-                ? "Automatically attempt archiving to archive.org for new items."
+                ? "New links start with archiving on. You can change it for each link."
                 : "Enter S3 Access Key and Secret Key below to enable this option.",
             style: !s3KeysPresent
                 ? TextStyle(color: Theme.of(context).disabledColor)
                 : null,
           ),
-          value: snapshot.defaultArchiveOrg,
+          value: snapshot.archivesNewLinks,
           onChanged: s3KeysPresent
               ? (value) {
                   notifier.update((s) => s.copyWith(defaultArchiveOrg: value));

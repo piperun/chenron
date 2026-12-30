@@ -5,6 +5,7 @@ import "package:chenron_mockups/chenron_mockups.dart";
 import "package:chenron/features/create/link/models/link_entry.dart";
 import "package:chenron/features/create/link/services/link_persistence_service.dart";
 import "package:database/database.dart";
+import "package:database/features.dart";
 
 void main() {
   late MockDatabaseHelper mockDb;
@@ -166,6 +167,23 @@ void main() {
               .toList();
       expect(await urls(own), ["https://own.example.com"]);
       expect(await urls(folderId), ["https://shared.example.com"]);
+    });
+
+    test("queues only the links marked for archiving", () async {
+      await service.saveLinks(
+        entries: const [
+          LinkEntry(key: ValueKey("k1"), url: "https://plain.example.com"),
+          LinkEntry(
+            key: ValueKey("k2"),
+            url: "https://keep.example.com",
+            isArchived: true,
+          ),
+        ],
+        folderIds: [folderId],
+      );
+
+      final jobs = await mockDb.database.getAllBackgroundJobs();
+      expect(jobs.map((j) => j.url), ["https://keep.example.com"]);
     });
 
     test("returns zero when no entries", () async {
