@@ -86,4 +86,6 @@ docs/
 
 *.html
 *.json
+!/apps/browser_extension/*.html
+!/apps/browser_extension/*.json
 nul
