@@ -1,6 +1,7 @@
 import "dart:async";
 import "dart:convert";
 import "dart:io";
+import "dart:typed_data";
 
 import "package:app_logger/app_logger.dart";
 import "package:chenron/features/browser_extension/service/extension_api.dart";
@@ -73,6 +74,13 @@ class ExtensionServer {
   }
 
   Future<(int, Map<String, Object?>)> _answer(HttpRequest request) async {
+    final Uint8List? bytes;
+    try {
+      bytes = await _readBody(request);
+    } on TimeoutException {
+      return (HttpStatus.requestTimeout, _error("The request is incomplete."));
+    }
+
     if (!_isFromExtension(request)) {
       return (HttpStatus.forbidden, _error("Not allowed."));
     }
@@ -82,11 +90,17 @@ class ExtensionServer {
     if (request.method != "POST") {
       return (HttpStatus.methodNotAllowed, _error("Use POST."));
     }
+    if (bytes == null) {
+      return (
+        HttpStatus.requestEntityTooLarge,
+        _error("This is too long for Chenron to save."),
+      );
+    }
 
     try {
       switch (request.uri.path) {
         case "/v1/page":
-          final body = await _readBody(request);
+          final body = _parse(bytes);
           return (
             HttpStatus.ok,
             await _api.describePage(
@@ -95,7 +109,7 @@ class ExtensionServer {
             ),
           );
         case "/v1/links":
-          final body = await _readBody(request);
+          final body = _parse(bytes);
           return (
             HttpStatus.ok,
             await _api.saveLink(
@@ -141,15 +155,23 @@ class ExtensionServer {
     return _code.isNotEmpty && difference == 0;
   }
 
-  Future<Map<String, dynamic>> _readBody(HttpRequest request) async {
+  /// The whole body, or null if it is too long to keep.
+  ///
+  /// It is read to the end even if the request is going to be refused.
+  /// Otherwise the connection is closed right after the answer, which can get
+  /// lost that way.
+  Future<Uint8List?> _readBody(HttpRequest request) async {
     final bytes = BytesBuilder(copy: false);
+    var length = 0;
     await for (final chunk in request.timeout(_bodyTimeout)) {
-      bytes.add(chunk);
-      if (bytes.length > _maxBodyBytes) {
-        throw const FormatException("too long");
-      }
+      length += chunk.length;
+      if (length <= _maxBodyBytes) bytes.add(chunk);
     }
-    final body = jsonDecode(utf8.decode(bytes.takeBytes()));
+    return length <= _maxBodyBytes ? bytes.takeBytes() : null;
+  }
+
+  Map<String, dynamic> _parse(Uint8List bytes) {
+    final body = jsonDecode(utf8.decode(bytes));
     if (body is! Map<String, dynamic>) {
       throw const FormatException("expected an object");
     }
