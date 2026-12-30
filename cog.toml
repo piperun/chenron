@@ -6,7 +6,7 @@
 # `any` internal constraints, so per-package versions were pure bookkeeping
 # that drifted (e.g. a global `v1.3.0` next to `chenron-v1.14.0`). One tag +
 # one changelog is the source of truth; the bump writes the version into the
-# app pubspec.
+# app pubspec and the browser extension's manifest.
 #
 # Use: cog bump --auto
 # ─────────────────────────────────────────────────────────────────────────────
@@ -16,9 +16,11 @@ ignore_merge_commits = true
 tag_prefix = "v"
 branch_whitelist = ["main"]
 
-# The release version lives in the chenron app pubspec.
+# The release version lives in the chenron app pubspec. The browser extension
+# gets the same one.
 pre_bump_hooks = [
   "sed -i 's/^version: .*/version: {{version}}+0/' apps/chenron/pubspec.yaml",
+  "sed -i '/^  .version.:/s/[0-9][0-9.]*/{{version}}/' apps/browser_extension/manifest.json",
 ]
 
 [commit_types]

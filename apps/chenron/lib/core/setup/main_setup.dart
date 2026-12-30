@@ -3,6 +3,7 @@
 import "dart:async";
 
 import "package:chenron/features/activity_log/activity_log_settings.dart";
+import "package:chenron/features/browser_extension/service/extension_access.dart";
 import "package:chenron/locator.dart";
 import "package:chenron/services/archive_queue.dart";
 import "package:chenron/services/drift_metadata_persistence.dart";
@@ -110,6 +111,7 @@ class MainSetup {
   /// Non-critical tasks that run after the UI is visible.
   /// Both are already guarded with try-catch and marked non-fatal.
   static Future<void> runDeferredTasks() async {
+    unawaited(_restoreExtensionAccess());
     await _startBackupScheduler();
     final appDbHandler = locator.get<Signal<AppDatabaseLifecycle>>();
     await _recordDailySnapshot(appDbHandler.value.appDatabase);
@@ -123,6 +125,15 @@ class MainSetup {
     _processArchiveQueue();
 
     loggerGlobal.info("MainSetup", "Deferred tasks complete.");
+  }
+
+  static Future<void> _restoreExtensionAccess() async {
+    try {
+      await locator.get<ExtensionAccess>().restore();
+    } catch (e, s) {
+      loggerGlobal.warning(
+          "MainSetup", "Browser extension access failed: $e", e, s);
+    }
   }
 
   /// Reclaim orphaned `in_progress` rows (left over from a crash or

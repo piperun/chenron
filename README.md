@@ -10,6 +10,7 @@ A desktop-focused link and bookmark manager. Similar in spirit to
 * Hierarchical folder storage (folders within folders)
 * Tag support for both links and folders
 * Customizable UI with theme support
+* Browser extension for Chrome, Edge and Firefox to save the page you are on
 * Import and export bookmarks as standard HTML (Netscape format), compatible with all major browsers
 * Full database export and import for backup and migration
 * Experimental archive.org / archive.is support to reduce link rot
@@ -23,6 +24,23 @@ On macOS, use Cmd instead of Ctrl.
 | Ctrl+N | Add a link; in an open folder, into that folder |
 | Ctrl+K | Go to the search |
 | Ctrl+S | Save |
+
+## Browser extension
+
+Saves the page you are on, with tags and folders suggested for its site. It
+talks only to Chenron on the same computer, so Chenron has to be running.
+
+1. Install it from `apps/browser_extension`. It isn't in the browser stores yet.
+   - Chrome, Edge: open `chrome://extensions`, turn on Developer mode, choose
+     *Load unpacked* and pick the folder.
+   - Firefox (140 or later): open `about:debugging#/runtime/this-firefox`,
+     choose *Load Temporary Add-on* and pick `manifest.json`. Firefox removes it
+     when it closes, because the extension isn't signed yet.
+2. In Chenron, open Settings → Browser Extension, turn it on and copy the code.
+3. Click Chenron in the browser's toolbar, or press Alt+Shift+K, and paste the
+   code.
+
+From then on Alt+Shift+K and Enter saves a page.
 
 ## Who should use Chenron?
 
