@@ -4,7 +4,12 @@ import "package:chenron/features/folder_editor/pages/folder_editor.dart";
 import "package:chenron_mockups/chenron_mockups.dart";
 import "package:database/database.dart";
 import "package:signals/signals.dart";
+import "package:database/features.dart";
+import "package:flutter/services.dart";
 import "package:get_it/get_it.dart";
+
+import "../../support/leaks.dart";
+import "../../support/shortcuts.dart";
 
 class _MockAppDatabaseLifecycle extends AppDatabaseLifecycle {
   final AppDatabase _injected;
@@ -232,6 +237,37 @@ void main() {
         final folderTitle = await mockDb.getFolderTitle(testFolderId);
         expect(folderTitle, "Saved Title");
       });
+
+      testWidgets("Ctrl+S saves changes, also from the item table",
+          (tester) async {
+        final link =
+            await mockDb.database.createLink(link: "https://example.com");
+        await mockDb.database.addItemToFolder(
+          itemId: link.linkId,
+          folderId: testFolderId,
+          type: FolderItemType.link,
+        );
+        await tester.binding.setSurfaceSize(const Size(1400, 1600));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        var saves = 0;
+        await tester.pumpWidget(
+            buildEditor(folderId: testFolderId, onSaved: () => saves++));
+        await tester.pumpAndSettle();
+
+        await pressShortcut(tester, LogicalKeyboardKey.keyS);
+        await tester.pumpAndSettle();
+        expect(saves, 0, reason: "nothing changed");
+
+        await tester.enterText(find.byType(TextField).first, "New Title");
+        await tester.pumpAndSettle();
+        await tester.tap(find.text("https://example.com").first);
+        await tester.pumpAndSettle();
+        await pressShortcut(tester, LogicalKeyboardKey.keyS);
+        await tester.pumpAndSettle();
+
+        expect(saves, 1);
+        expect((await mockDb.getFolder(testFolderId))!.data.title, "New Title");
+      }, experimentalLeakTesting: ignoreGridLeaks);
 
       testWidgets("success snackbar displays after save", (tester) async {
         await tester.pumpWidget(buildEditor(

@@ -14,6 +14,16 @@ A desktop-focused link and bookmark manager. Similar in spirit to
 * Full database export and import for backup and migration
 * Experimental archive.org / archive.is support to reduce link rot
 
+## Keyboard shortcuts
+
+On macOS, use Cmd instead of Ctrl.
+
+| Keys | Action |
+| --- | --- |
+| Ctrl+N | Add a link; in an open folder, into that folder |
+| Ctrl+K | Go to the search |
+| Ctrl+S | Save |
+
 ## Who should use Chenron?
 
 Honestly, [Karakeep](https://github.com/karakeep-app/karakeep) is

@@ -7,6 +7,7 @@ import "package:chenron/features/settings/ui/storage/cache_settings_panel.dart";
 import "package:chenron/features/settings/ui/storage/database_settings_panel.dart";
 import "package:chenron/features/settings/ui/tags/tag_management_settings.dart";
 import "package:chenron/features/theme/pages/theme_settings.dart";
+import "package:chenron/shared/shortcuts/app_shortcuts.dart";
 import "package:flutter/material.dart";
 
 class SettingsContentPanel extends StatelessWidget {
@@ -26,34 +27,41 @@ class SettingsContentPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final save = isSaving || !hasUnsavedChanges ? null : onSave;
 
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            category.label,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const Divider(),
-          Expanded(
-            child: ListView(
-              children: [_SettingsCategoryContent(category: category)],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: 16, bottom: 8),
-            child: Center(
-              child: ElevatedButton(
-                onPressed: isSaving || !hasUnsavedChanges ? null : onSave,
-                child: const Text("Save Settings"),
+    return RouteShortcuts(
+      bindings: {AppShortcuts.save: save},
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              category.label,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
               ),
             ),
-          ),
-        ],
+            const Divider(),
+            Expanded(
+              child: ListView(
+                children: [_SettingsCategoryContent(category: category)],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 16, bottom: 8),
+              child: Center(
+                child: Tooltip(
+                  message: AppShortcuts.hint("Save", AppShortcuts.save),
+                  child: ElevatedButton(
+                    onPressed: save,
+                    child: const Text("Save Settings"),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

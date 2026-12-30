@@ -39,6 +39,7 @@ class LocalSearchBar extends StatelessWidget {
       ),
       child: TextField(
         controller: filter.controller.textController,
+        focusNode: filter.controller.focusNode,
         onSubmitted: onSubmitted,
         decoration: InputDecoration(
           hintText: hintText,

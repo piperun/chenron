@@ -3,6 +3,7 @@ import "package:chenron/shared/constants/durations.dart";
 import "package:chenron/features/create/folder/pages/create_folder.dart";
 import "package:chenron/features/create/link/pages/create_link.dart";
 import "package:chenron/responsible_design/breakpoints.dart";
+import "package:chenron/shared/shortcuts/app_shortcuts.dart";
 import "package:database/models/item.dart";
 
 /// A modal that allows users to select an item type.
@@ -151,6 +152,7 @@ class _TypeSelectorView extends StatelessWidget {
                 icon: Icons.link,
                 title: "Link",
                 subtitle: "Add a link or bookmark",
+                shortcut: AppShortcuts.newLink,
                 onTap: () => onTypeSelected(FolderItemType.link),
               ),
               const SizedBox(height: 12),
@@ -191,12 +193,16 @@ class _TypeCard extends StatelessWidget {
   final IconData icon;
   final String title;
   final String subtitle;
+
+  /// Opens the same page without this dialog.
+  final SingleActivator? shortcut;
   final VoidCallback onTap;
 
   const _TypeCard({
     required this.icon,
     required this.title,
     required this.subtitle,
+    this.shortcut,
     required this.onTap,
   });
 
@@ -251,6 +257,15 @@ class _TypeCard extends StatelessWidget {
                 ],
               ),
             ),
+            if (shortcut != null) ...[
+              Text(
+                AppShortcuts.label(shortcut!),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(width: 12),
+            ],
             Icon(
               Icons.arrow_forward_ios,
               size: 16,

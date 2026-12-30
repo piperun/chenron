@@ -3,6 +3,7 @@ import "package:chenron/shared/search/search_controller.dart";
 import "package:chenron/shared/search/search_features.dart";
 import "package:chenron/shared/search/search_feature_service.dart";
 import "package:chenron/shared/search/suggestions_overlay.dart";
+import "package:chenron/shared/shortcuts/app_shortcuts.dart";
 import "package:database/database.dart";
 import "package:core/patterns/include_options.dart";
 import "package:flutter/material.dart";
@@ -119,7 +120,9 @@ class _GlobalSearchBarView extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return SearchBar(
       controller: controller.textController,
-      hintText: "Search across all items...",
+      focusNode: controller.focusNode,
+      hintText:
+          AppShortcuts.hint("Search across all items...", AppShortcuts.search),
       leading: const Icon(Icons.search),
       // Looked up on use: pages register their handler after this is built.
       onSubmitted: (value) => controller.onSubmitted?.call(value),

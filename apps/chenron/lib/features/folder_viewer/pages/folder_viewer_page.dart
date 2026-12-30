@@ -12,10 +12,12 @@ import "package:chenron/features/folder_viewer/services/folder_viewer_service.da
 import "package:chenron/features/viewer/mvc/viewer_presenter.dart";
 import "package:chenron/features/viewer/services/viewer_bulk_service.dart";
 import "package:chenron/features/viewer/ui/paged_viewer_display.dart";
+import "package:chenron/features/create/link/pages/create_link.dart";
 import "package:chenron/features/folder_editor/pages/folder_editor.dart";
 import "package:app_logger/app_logger.dart";
 import "package:chenron/shared/errors/error_snack_bar.dart";
 import "package:chenron/shared/errors/user_error_message.dart";
+import "package:chenron/shared/shortcuts/app_shortcuts.dart";
 import "package:chenron/shared/viewer/item_handler.dart";
 
 class FolderViewerPage extends StatefulWidget {
@@ -116,6 +118,21 @@ class _FolderViewerPageState extends State<FolderViewerPage> {
     }
   }
 
+  Future<void> _handleAddLink(Folder folder) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (context) => CreateLinkPage(
+          hideAppBar: true,
+          initialFolders: [folder],
+          onClose: () => Navigator.pop(context),
+          onSaved: () => Navigator.pop(context),
+        ),
+      ),
+    );
+    if (mounted) _refreshFolderData();
+  }
+
   Future<void> _handleDelete(Folder folder) async {
     final confirmed = await showDeleteConfirmationDialog(
       context: context,
@@ -196,57 +213,64 @@ class _FolderViewerPageState extends State<FolderViewerPage> {
           }
 
           final result = snapshot.data;
-          return Column(
-            children: [
-              if (result == null)
-                _HeaderSkeleton(
-                  isHeaderLocked: _isHeaderLocked,
-                  onToggleLock: _toggleHeaderLock,
-                )
-              else
-                _CollapsibleHeader(
-                  result: result,
-                  pageSource: _presenter.pageSource,
-                  isHeaderExpanded: _isHeaderExpanded,
-                  isHeaderLocked: _isHeaderLocked,
-                  onToggleExpanded: () =>
-                      setState(() => _isHeaderExpanded = !_isHeaderExpanded),
-                  onToggleLock: _toggleHeaderLock,
-                  onEdit: _handleEdit,
-                  onDelete: () => _handleDelete(result.data),
-                  onTagSearch: widget.onTagSearch,
+          return RouteShortcuts(
+            bindings: {
+              AppShortcuts.newLink:
+                  result == null ? null : () => _handleAddLink(result.data),
+              AppShortcuts.search: _presenter.searchFilter.controller.focus,
+            },
+            child: Column(
+              children: [
+                if (result == null)
+                  _HeaderSkeleton(
+                    isHeaderLocked: _isHeaderLocked,
+                    onToggleLock: _toggleHeaderLock,
+                  )
+                else
+                  _CollapsibleHeader(
+                    result: result,
+                    pageSource: _presenter.pageSource,
+                    isHeaderExpanded: _isHeaderExpanded,
+                    isHeaderLocked: _isHeaderLocked,
+                    onToggleExpanded: () =>
+                        setState(() => _isHeaderExpanded = !_isHeaderExpanded),
+                    onToggleLock: _toggleHeaderLock,
+                    onEdit: _handleEdit,
+                    onDelete: () => _handleDelete(result.data),
+                    onTagSearch: widget.onTagSearch,
+                  ),
+                Expanded(
+                  child: PagedViewerDisplay(
+                    presenter: _presenter,
+                    displayModeContext: "folder_viewer",
+                    onItemTap: (item) => handleItemTap(
+                      context,
+                      item,
+                      widget.onItemTap ?? openFolderItem,
+                    ),
+                    onDeleteRequested: (selection) =>
+                        handleViewerSelectionDeletion(
+                      context,
+                      selection,
+                      _bulkService,
+                      _refreshFolderData,
+                    ),
+                    onTagRequested: (selection) => handleViewerSelectionTagging(
+                      context,
+                      selection,
+                      _bulkService,
+                      _refreshFolderData,
+                    ),
+                    onRefreshMetadataRequested: (selection) =>
+                        handleViewerSelectionMetadataRefresh(
+                      context,
+                      selection,
+                      _bulkService,
+                    ),
+                  ),
                 ),
-              Expanded(
-                child: PagedViewerDisplay(
-                  presenter: _presenter,
-                  displayModeContext: "folder_viewer",
-                  onItemTap: (item) => handleItemTap(
-                    context,
-                    item,
-                    widget.onItemTap ?? openFolderItem,
-                  ),
-                  onDeleteRequested: (selection) =>
-                      handleViewerSelectionDeletion(
-                    context,
-                    selection,
-                    _bulkService,
-                    _refreshFolderData,
-                  ),
-                  onTagRequested: (selection) => handleViewerSelectionTagging(
-                    context,
-                    selection,
-                    _bulkService,
-                    _refreshFolderData,
-                  ),
-                  onRefreshMetadataRequested: (selection) =>
-                      handleViewerSelectionMetadataRefresh(
-                    context,
-                    selection,
-                    _bulkService,
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
           );
         },
       ),
