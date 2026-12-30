@@ -139,6 +139,35 @@ void main() {
       expect(count, 1);
     });
 
+    test("saves each entry into its own folders when it has any", () async {
+      final own = await mockDb.createTestFolder(title: "Own Folder");
+
+      await service.saveLinks(
+        entries: [
+          LinkEntry(
+            key: const ValueKey("k1"),
+            url: "https://own.example.com",
+            folderIds: [own],
+          ),
+          const LinkEntry(
+            key: ValueKey("k2"),
+            url: "https://shared.example.com",
+            folderIds: [defaultFolderPlaceholder],
+          ),
+        ],
+        folderIds: [folderId],
+      );
+
+      Future<List<String>> urls(String id) async =>
+          (await mockDb.getFolder(id))!
+              .items
+              .whereType<LinkItem>()
+              .map((i) => i.url)
+              .toList();
+      expect(await urls(own), ["https://own.example.com"]);
+      expect(await urls(folderId), ["https://shared.example.com"]);
+    });
+
     test("returns zero when no entries", () async {
       final count =
           await service.saveLinks(entries: [], folderIds: [folderId]);

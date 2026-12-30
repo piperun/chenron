@@ -11,6 +11,10 @@ enum LinkValidationStatus {
   unreachable,
 }
 
+/// Stands in for the default folder in [LinkEntry.folderIds] while its real
+/// id isn't known.
+const String defaultFolderPlaceholder = "default";
+
 /// Represents a link entry that is being prepared for creation
 @freezed
 abstract class LinkEntry with _$LinkEntry {
