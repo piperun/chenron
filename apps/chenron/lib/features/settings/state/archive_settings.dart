@@ -28,6 +28,16 @@ abstract class ArchiveSettings with _$ArchiveSettings {
       );
 }
 
+extension ArchiveSettingsRules on ArchiveSettings {
+  /// Without both keys nothing can be archived.
+  bool get hasArchiveOrgKeys =>
+      (archiveOrgS3AccessKey?.trim().isNotEmpty ?? false) &&
+      (archiveOrgS3SecretKey?.trim().isNotEmpty ?? false);
+
+  /// Whether archiving starts switched on for new links.
+  bool get archivesNewLinks => hasArchiveOrgKeys && defaultArchiveOrg;
+}
+
 /// Reactive owner of the [ArchiveSettings] section.
 class ArchiveSettingsNotifier implements SettingsSection {
   final ConfigService _service;

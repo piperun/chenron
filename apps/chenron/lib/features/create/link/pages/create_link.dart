@@ -18,6 +18,10 @@ import "package:chenron/features/create/link/widgets/link_page_header.dart";
 import "package:chenron/features/create/link/services/url_parser_service.dart";
 import "package:chenron/features/create/link/services/bulk_validator_service.dart";
 import "package:chenron/features/create/link/models/validation_result.dart";
+import "package:chenron/features/settings/service/config_service.dart";
+import "package:chenron/features/settings/state/archive_settings.dart";
+import "package:chenron/locator.dart";
+import "package:chenron/utils/safe_async.dart";
 import "package:chenron/utils/validation/link_validator.dart";
 import "package:chenron/utils/validation/tag_validator.dart";
 import "package:chenron/notifiers/item_table_notifier.dart";
@@ -57,6 +61,7 @@ class _CreateLinkPageState extends State<CreateLinkPage> {
   final Map<String, Folder> _knownFolders = {};
   String? _singleInputError;
   String? _generalError;
+  bool _canArchive = false;
   late final void Function() _disposeEffect;
 
   @override
@@ -79,6 +84,21 @@ class _CreateLinkPageState extends State<CreateLinkPage> {
       final hasEntries = _notifier.hasEntries.value;
       widget.onValidationChanged?.call(hasEntries);
     });
+
+    unawaited(_loadArchiveSettings());
+  }
+
+  Future<void> _loadArchiveSettings() async {
+    final config = await safeAwait(
+      tag: "CreateLink",
+      operation: "load archive settings",
+      action: () => locator.get<ConfigService>().getUserConfig(),
+      showSnackBarOnError: false,
+    );
+    if (config == null || !mounted) return;
+    final settings = ArchiveSettings.fromUserConfig(config.data);
+    setState(() => _canArchive = settings.hasArchiveOrgKeys);
+    _notifier.setArchiveMode(value: settings.archivesNewLinks);
   }
 
   @override
@@ -179,6 +199,7 @@ class _CreateLinkPageState extends State<CreateLinkPage> {
                       ),
                       LinkArchiveToggle(
                         value: _notifier.isArchiveMode,
+                        canArchive: _canArchive,
                         onChanged: (value) =>
                             _notifier.setArchiveMode(value: value),
                       ),
@@ -312,6 +333,7 @@ class _CreateLinkPageState extends State<CreateLinkPage> {
           return LinkEditBottomSheet(
             entry: entry,
             currentFolders: entryFolders,
+            canArchive: _canArchive,
             onSave: (updatedEntry, folders) {
               _remember(folders);
               _notifier.updateEntry(key, updatedEntry);

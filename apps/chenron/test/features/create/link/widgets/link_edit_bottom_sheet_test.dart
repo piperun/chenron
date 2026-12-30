@@ -50,6 +50,7 @@ void main() {
                 onSave: onSave ?? (_, __) {},
                 onCancel: onCancel ?? () => Navigator.pop(context),
                 currentFolders: currentFolders ?? [],
+                canArchive: true,
               ),
             ),
             child: const Text("Open"),
@@ -265,6 +266,7 @@ void main() {
                     Navigator.pop(context);
                   },
                   currentFolders: const [],
+                  canArchive: true,
                 ),
               ),
               child: const Text("Open"),

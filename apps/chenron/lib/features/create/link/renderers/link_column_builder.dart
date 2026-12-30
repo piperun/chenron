@@ -70,7 +70,7 @@ class LinkColumnBuilder {
         },
       ),
       TrinaColumn(
-        title: "Archived",
+        title: "Archive",
         field: "archived",
         type: TrinaColumnType.text(),
         width: 80,

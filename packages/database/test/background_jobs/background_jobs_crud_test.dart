@@ -1,5 +1,7 @@
 import "package:database/database.dart";
 import "package:database/src/features/background_jobs/crud.dart";
+import "package:database/src/features/link/create.dart";
+import "package:drift/drift.dart" show Value;
 import "package:flutter_test/flutter_test.dart";
 import "package:chenron_mockups/chenron_mockups.dart";
 
@@ -21,6 +23,7 @@ void main() {
 
   tearDown(() async {
     await database.delete(database.backgroundJobs).go();
+    await database.delete(database.links).go();
     await database.close();
   });
 
@@ -282,6 +285,57 @@ void main() {
         await database.hasArchiveJob(linkId: "link-1", service: "archive_is"),
         isFalse,
       );
+    });
+  });
+
+  group("queueLinkForArchiving", () {
+    late String linkId;
+    late int notified;
+
+    setUp(() async {
+      linkId = (await database.createLink(link: "https://example.com")).linkId;
+      notified = 0;
+      database.onArchiveJobEnqueued = () => notified++;
+    });
+
+    test("queues the link and lets the app know", () async {
+      await database.queueLinkForArchiving(linkId);
+
+      final job = (await database.getAllBackgroundJobs()).single;
+      expect(job.linkId, linkId);
+      expect(job.url, "https://example.com");
+      expect(job.service, BackgroundJobService.archiveOrg);
+      expect(job.status, BackgroundJobStatus.queued);
+      expect(notified, 1);
+    });
+
+    test("leaves out a link that is waiting already", () async {
+      await database.queueLinkForArchiving(linkId);
+      await database.queueLinkForArchiving(linkId);
+
+      expect(await database.getAllBackgroundJobs(), hasLength(1));
+      expect(notified, 1);
+    });
+
+    test("leaves out a link that is archived already", () async {
+      await (database.update(database.links)
+            ..where((l) => l.id.equals(linkId)))
+          .write(const LinksCompanion(
+              archiveOrgUrl: Value("https://web.archive.org/web/1/x")));
+      await database.queueLinkForArchiving(linkId);
+
+      expect(await database.getAllBackgroundJobs(), isEmpty);
+      expect(notified, 0);
+    });
+
+    test("retrying a failed job lets the app know", () async {
+      await database.queueLinkForArchiving(linkId);
+      final job = (await database.getAllBackgroundJobs()).single;
+      await database.updateBackgroundJobStatus(
+          id: job.id, status: BackgroundJobStatus.failed);
+      await database.retryArchiveJob(job.id);
+
+      expect(notified, 2);
     });
   });
 

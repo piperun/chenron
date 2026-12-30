@@ -18,7 +18,8 @@ class LinkPersistenceService {
       : _resolveDb = (() => appDatabase);
 
   /// Saves [entries], each into its own folders. Entries without any go into
-  /// [folderIds], or else into the default folder.
+  /// [folderIds], or else into the default folder. Those marked for archiving
+  /// are queued for archive.org.
   Future<int> saveLinks({
     required List<LinkEntry> entries,
     required List<String> folderIds,
@@ -79,6 +80,8 @@ class LinkPersistenceService {
           ),
         );
       }
+
+      if (entry.isArchived) await appDb.queueLinkForArchiving(result.linkId);
 
       savedCount++;
     }

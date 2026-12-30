@@ -79,6 +79,22 @@ void main() {
       notifier.setArchiveMode(value: false); // same as initial
       expect(notifier.isArchiveMode, false);
     });
+
+    test("prepared links follow unless switched one by one", () {
+      notifier.addEntry(url: "https://a.example.com", validateAsync: false);
+      notifier.addEntry(url: "https://b.example.com", validateAsync: false);
+      List<bool> archived() =>
+          notifier.entries.map((e) => e.isArchived).toList();
+
+      notifier.setArchiveMode(value: true);
+      expect(archived(), [true, true]);
+
+      final first = notifier.entries.first;
+      notifier.updateEntry(first.key, first.copyWith(isArchived: false));
+      notifier.setArchiveMode(value: false);
+      notifier.setArchiveMode(value: true);
+      expect(archived(), [false, true]);
+    });
   });
 
   group("folder selection", () {

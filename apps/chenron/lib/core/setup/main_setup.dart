@@ -4,6 +4,7 @@ import "dart:async";
 
 import "package:chenron/features/activity_log/activity_log_settings.dart";
 import "package:chenron/locator.dart";
+import "package:chenron/services/archive_queue.dart";
 import "package:chenron/services/drift_metadata_persistence.dart";
 import "package:basedir/directory.dart";
 import "package:cache_manager/cache_manager.dart";
@@ -11,7 +12,6 @@ import "package:database/database.dart" hide Metadata;
 import "package:core/patterns/include_options.dart";
 import "package:database/features.dart";
 import "package:app_logger/app_logger.dart";
-import "package:web_archiver/web_archiver.dart";
 
 import "package:chenron/features/theme/state/theme_utils.dart";
 import "package:flutter/foundation.dart";
@@ -364,41 +364,20 @@ class MainSetup {
 
   static Future<void> _processArchiveQueue() async {
     try {
-      final appDbHandler = locator.get<Signal<AppDatabaseLifecycle>>();
-      // Reuse the lifecycle-registered ConfigDatabase. Constructing a
-      // second instance with the bare `ConfigDatabase()` constructor
-      // opens the same SQLite file twice; the second open fails with
-      // `SqliteException(14): unable to open database file` and Drift
-      // logs a "multiple databases" race warning.
-      final configDb =
-          locator.get<Signal<ConfigDatabaseLifecycle>>().value.configDatabase;
-      final userConfig = await configDb.getUserConfig();
-
-      if (userConfig == null) return;
-      final config = userConfig.data;
-
-      final hasKeys = config.archiveOrgS3AccessKey != null &&
-          config.archiveOrgS3AccessKey!.isNotEmpty &&
-          config.archiveOrgS3SecretKey != null &&
-          config.archiveOrgS3SecretKey!.isNotEmpty;
-      if (!hasKeys) return;
-
-      final db = appDbHandler.value.appDatabase;
-      final processor = ArchiveQueueProcessor(
-        database: db,
-        archiveOrgClientFactory: defaultArchiveOrgClientFactory,
-        accessKey: config.archiveOrgS3AccessKey!,
-        secretKey: config.archiveOrgS3SecretKey!,
+      final appDb =
+          locator.get<Signal<AppDatabaseLifecycle>>().value.appDatabase;
+      final queue = ArchiveQueue(
+        appDb: appDb,
+        // Reuse the lifecycle-registered ConfigDatabase. Constructing a
+        // second instance with the bare `ConfigDatabase()` constructor
+        // opens the same SQLite file twice; the second open fails with
+        // `SqliteException(14): unable to open database file` and Drift
+        // logs a "multiple databases" race warning.
+        configDb:
+            locator.get<Signal<ConfigDatabaseLifecycle>>().value.configDatabase,
       );
-      if (locator.isRegistered<ArchiveQueueProcessor>()) {
-        locator.unregister<ArchiveQueueProcessor>();
-      }
-      locator.registerSingleton<ArchiveQueueProcessor>(processor);
-      // Hook payload.dart's post-enqueue trigger to this processor. The
-      // database package emits the event; the locator-managed processor
-      // handles it.
-      db.onArchiveJobEnqueued = () => unawaited(processor.processAll());
-      await processor.processAll();
+      appDb.onArchiveJobEnqueued = () => unawaited(queue.process());
+      await queue.process();
     } catch (e, s) {
       loggerGlobal.warning(
           "MainSetup", "Archive queue processing failed: $e", e, s);

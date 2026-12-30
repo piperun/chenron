@@ -5,12 +5,14 @@ import "package:chenron/features/create/link/widgets/link_archive_toggle.dart";
 void main() {
   Widget buildToggle({
     bool value = false,
+    bool canArchive = true,
     ValueChanged<bool>? onChanged,
   }) {
     return MaterialApp(
       home: Scaffold(
         body: LinkArchiveToggle(
           value: value,
+          canArchive: canArchive,
           onChanged: onChanged ?? (_) {},
         ),
       ),
@@ -29,8 +31,17 @@ void main() {
       await tester.pumpWidget(buildToggle());
       await tester.pumpAndSettle();
 
-      expect(find.text("Automatically archive links when added"),
+      expect(find.text("Send them to archive.org when they are saved"),
           findsOneWidget);
+    });
+
+    testWidgets("is off and says why without keys", (tester) async {
+      await tester.pumpWidget(buildToggle(value: true, canArchive: false));
+
+      final toggle = tester.widget<Switch>(find.byType(Switch));
+      expect(toggle.value, isFalse);
+      expect(toggle.onChanged, isNull);
+      expect(find.text(missingArchiveKeysHint), findsOneWidget);
     });
 
     testWidgets("switch is off when value is false", (tester) async {

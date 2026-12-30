@@ -19,6 +19,9 @@ class CreateLinkNotifier {
   /// Entries whose folders were changed individually.
   final Set<Key> _hasOwnFolders = {};
 
+  /// Entries whose archiving was switched individually.
+  final Set<Key> _hasOwnArchiving = {};
+
   /// True once [dispose] has run. `_validateEntry` may still be awaiting
   /// network IO when the notifier is torn down (e.g. test tearDown firing
   /// before `Future.wait` resolves) — in that window we must not write to
@@ -52,10 +55,18 @@ class CreateLinkNotifier {
     }
   }
 
+  /// Changes whether links are archived by default. Prepared links follow
+  /// along, except those that were switched one by one.
   void setArchiveMode({required bool value}) {
-    if (_isArchiveMode.value != value) {
-      _isArchiveMode.value = value;
-    }
+    if (_isArchiveMode.value == value) return;
+    _isArchiveMode.value = value;
+    if (_entries.value.isEmpty) return;
+    _entries.value = [
+      for (final entry in _entries.value)
+        _hasOwnArchiving.contains(entry.key)
+            ? entry
+            : entry.copyWith(isArchived: value),
+    ];
   }
 
   /// Changes the folders links go to by default. Prepared links follow along,
@@ -120,6 +131,7 @@ class CreateLinkNotifier {
       validationStatus: LinkValidationStatus.pending,
     );
 
+    if (isArchived != null) _hasOwnArchiving.add(entry.key);
     _entries.value = [..._entries.value, entry];
 
     if (validateAsync) {
@@ -191,6 +203,9 @@ class CreateLinkNotifier {
       if (!setEquals(current[index].folderIds.toSet(),
           updatedEntry.folderIds.toSet())) {
         _hasOwnFolders.add(key);
+      }
+      if (current[index].isArchived != updatedEntry.isArchived) {
+        _hasOwnArchiving.add(key);
       }
       final newList = List<LinkEntry>.from(current);
       newList[index] = updatedEntry;

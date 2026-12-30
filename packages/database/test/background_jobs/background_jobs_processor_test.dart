@@ -161,8 +161,7 @@ void main() {
   });
 
   group("onArchiveJobEnqueued hook + reentrancy guard", () {
-    test("hook fires the processor when payload.dart enqueues a job",
-        () async {
+    test("hook fires the processor when a link is queued", () async {
       final fakeClient = _FakeArchiveOrgClient();
       final processor = ArchiveQueueProcessor(
         database: database,
@@ -175,13 +174,7 @@ void main() {
           () => unawaited(processor.processAll());
 
       final linkResult = await database.createLink(link: "https://trigger.com");
-      await database.enqueueArchiveJob(
-        linkId: linkResult.linkId,
-        url: "https://trigger.com",
-        service: "archive_org",
-      );
-      // Simulate the payload.dart trigger path.
-      database.onArchiveJobEnqueued!();
+      await database.queueLinkForArchiving(linkResult.linkId);
 
       // Fire-and-forget — give it time to complete.
       await Future<void>.delayed(const Duration(milliseconds: 500));
@@ -195,7 +188,7 @@ void main() {
     });
 
     test("processAll is safe to call with no hook wired", () async {
-      // database.onArchiveJobEnqueued is null by default — payload.dart
+      // database.onArchiveJobEnqueued is null by default — queueing
       // tolerates that (no host app present in tests).
       expect(database.onArchiveJobEnqueued, isNull);
     });

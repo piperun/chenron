@@ -1,13 +1,20 @@
 import "package:flutter/material.dart";
 
+const missingArchiveKeysHint =
+    "Add your archive.org keys in Settings to use this";
+
 class LinkArchiveToggle extends StatelessWidget {
   final bool value;
   final ValueChanged<bool> onChanged;
+
+  /// Whether archive.org keys are set. Without them the switch is off.
+  final bool canArchive;
 
   const LinkArchiveToggle({
     super.key,
     required this.value,
     required this.onChanged,
+    required this.canArchive,
   });
 
   @override
@@ -19,9 +26,11 @@ class LinkArchiveToggle extends StatelessWidget {
         child: SwitchListTile(
           key: const Key("archive_toggle_switch"),
           title: const Text("Archive new links"),
-          subtitle: const Text("Automatically archive links when added"),
-          value: value,
-          onChanged: onChanged,
+          subtitle: Text(canArchive
+              ? "Send them to archive.org when they are saved"
+              : missingArchiveKeysHint),
+          value: canArchive && value,
+          onChanged: canArchive ? onChanged : null,
           contentPadding: EdgeInsets.zero,
         ),
       ),

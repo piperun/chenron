@@ -47,11 +47,9 @@ class AppDatabase extends _$AppDatabase {
   final bool setupOnInit;
   final bool debugMode;
 
-  /// Fire-and-forget hook invoked after a new archive job is enqueued
-  /// (e.g. via `createFolderExtended`). The host app wires this to the
-  /// locator-managed `ArchiveQueueProcessor.processAll` so the queue
-  /// drains promptly without the database package needing to know
-  /// about the locator.
+  /// Fire-and-forget hook invoked when an archive job is waiting: a link was
+  /// queued, or a failed job is retried. The host app processes the queue, so
+  /// the database package needs to know neither the keys nor the locator.
   void Function()? onArchiveJobEnqueued;
 
   AppDatabase({
