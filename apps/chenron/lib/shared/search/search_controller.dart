@@ -10,6 +10,9 @@ import "package:signals/signals.dart";
 class SearchBarController {
   final TextEditingController _textController = TextEditingController();
   final Signal<String> _query = signal("");
+
+  /// The focus of the search field.
+  final FocusNode focusNode = FocusNode();
   
   /// Callback for when search is submitted (Enter pressed)
   void Function(String query)? onSubmitted;
@@ -39,6 +42,15 @@ class SearchBarController {
     // Signal updates automatically via listener
   }
 
+  /// Go to the search field, with the query selected so that typing replaces it
+  void focus() {
+    focusNode.requestFocus();
+    _textController.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _textController.text.length,
+    );
+  }
+
   /// Clear the search query
   void clear() {
     _textController.clear();
@@ -52,6 +64,7 @@ class SearchBarController {
   }
 
   void dispose() {
+    focusNode.dispose();
     _textController.dispose();
     _query.dispose();
   }

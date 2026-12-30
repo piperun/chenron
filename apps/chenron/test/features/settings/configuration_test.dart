@@ -7,9 +7,11 @@ import "package:chenron/features/theme/state/theme_notifier.dart";
 import "package:chenron/features/theme/state/theme_options_store.dart";
 import "package:chenron/locator.dart";
 import "package:flutter/material.dart";
+import "package:flutter/services.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:mockito/annotations.dart";
 
+import "../../support/shortcuts.dart";
 import "configuration_test.mocks.dart";
 
 /// A coordinator whose save outcome and dirty-state the test controls,
@@ -97,6 +99,16 @@ void main() {
     expect(find.text("Saving..."), findsNothing);
 
     await tester.pumpAndSettle(); // drain the result snackbar timer
+  });
+
+  testWidgets("Ctrl+S saves", (tester) async {
+    await tester.pumpWidget(buildPage());
+    await tester.pumpAndSettle();
+    await pressShortcut(tester, LogicalKeyboardKey.keyS);
+    await tester.pumpAndSettle();
+
+    expect(coordinator.saveCalls, 1);
+    expect(find.text("Settings saved"), findsOneWidget);
   });
 
   testWidgets("a failed save shows the error result", (tester) async {

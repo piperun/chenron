@@ -9,17 +9,9 @@ import "package:flutter/services.dart";
 import "package:signals/signals.dart";
 import "package:get_it/get_it.dart";
 import "package:drift/native.dart";
-import "package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart";
 
-/// For tests that put a link into the table: TrinaGrid's scroll bars don't
-/// dispose their notifiers and animations.
-final _ignoreGridLeaks = LeakTesting.settings.withIgnored(
-  notDisposed: {
-    "ChangeNotifier": null,
-    "CurvedAnimation": null,
-    "_NullElement": null,
-  },
-);
+import "../../../support/leaks.dart";
+import "../../../support/shortcuts.dart";
 
 class _MockAppDatabaseLifecycle extends AppDatabaseLifecycle {
   final AppDatabase _injected;
@@ -163,7 +155,7 @@ void main() {
 
         expect(find.text("Prepared Links (1)"), findsOneWidget);
         await finishValidation(tester);
-      }, experimentalLeakTesting: _ignoreGridLeaks);
+      }, experimentalLeakTesting: ignoreGridLeaks);
     });
 
     group("Duplicate URL rejection", () {
@@ -187,7 +179,7 @@ void main() {
 
         expect(find.text("This URL has already been added"), findsOneWidget);
         await finishValidation(tester);
-      }, experimentalLeakTesting: _ignoreGridLeaks);
+      }, experimentalLeakTesting: ignoreGridLeaks);
 
       testWidgets("allows adding different URLs", (tester) async {
         await pumpPage(tester);
@@ -207,7 +199,7 @@ void main() {
 
         expect(find.text("This URL has already been added"), findsNothing);
         await finishValidation(tester);
-      }, experimentalLeakTesting: _ignoreGridLeaks);
+      }, experimentalLeakTesting: ignoreGridLeaks);
     });
 
     group("Filing without the mouse", () {
@@ -240,7 +232,7 @@ void main() {
         expect(editable(tester, urlField).controller.text, isEmpty);
         expect(editable(tester, urlField).focusNode.hasFocus, isTrue);
         await finishValidation(tester);
-      }, experimentalLeakTesting: _ignoreGridLeaks);
+      }, experimentalLeakTesting: ignoreGridLeaks);
 
       testWidgets("keeps a rejected URL so it can be corrected",
           (tester) async {
@@ -279,7 +271,7 @@ void main() {
         await enter(tester);
         expect(find.text("Prepared Links (1)"), findsOneWidget);
         await finishValidation(tester);
-      }, experimentalLeakTesting: _ignoreGridLeaks);
+      }, experimentalLeakTesting: ignoreGridLeaks);
 
       testWidgets("suggests the folder and tags of links from the same site",
           (tester) async {
@@ -343,7 +335,7 @@ void main() {
           ["Coding"],
         );
         await finishValidation(tester);
-      }, experimentalLeakTesting: _ignoreGridLeaks);
+      }, experimentalLeakTesting: ignoreGridLeaks);
     });
 
     group("Archiving", () {
@@ -399,7 +391,7 @@ void main() {
         expect(isOn(tester), isFalse);
         expect(tester.widget<Switch>(toggle).onChanged, isNull);
         expect(await save(tester), isEmpty);
-      }, experimentalLeakTesting: _ignoreGridLeaks);
+      }, experimentalLeakTesting: ignoreGridLeaks);
 
       testWidgets("nothing is archived while it is off", (tester) async {
         await useSettings(archiveNewLinks: false, keys: "key");
@@ -407,7 +399,7 @@ void main() {
 
         expect(isOn(tester), isFalse);
         expect(await save(tester), isEmpty);
-      }, experimentalLeakTesting: _ignoreGridLeaks);
+      }, experimentalLeakTesting: ignoreGridLeaks);
 
       testWidgets("follows the setting for new links", (tester) async {
         await useSettings(archiveNewLinks: true, keys: "key");
@@ -415,7 +407,7 @@ void main() {
 
         expect(isOn(tester), isTrue);
         expect(await save(tester), ["https://code.example.com/a"]);
-      }, experimentalLeakTesting: _ignoreGridLeaks);
+      }, experimentalLeakTesting: ignoreGridLeaks);
 
       testWidgets("the page's switch overrides the setting", (tester) async {
         await useSettings(archiveNewLinks: true, keys: "key");
@@ -426,7 +418,67 @@ void main() {
 
         expect(isOn(tester), isFalse);
         expect(await save(tester), isEmpty);
-      }, experimentalLeakTesting: _ignoreGridLeaks);
+      }, experimentalLeakTesting: ignoreGridLeaks);
+    });
+
+    group("Ctrl+S", () {
+      final urlField = find.byKey(const Key("link_input_single_url_field"));
+
+      Future<List<String>> savedUrls() async =>
+          (await mockDb.database.select(mockDb.database.links).get())
+              .map((link) => link.path)
+              .toList();
+
+      Future<void> pressSave(WidgetTester tester) async {
+        await pressShortcut(tester, LogicalKeyboardKey.keyS);
+        for (var i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+      }
+
+      testWidgets("saves, with the URL that is still in the field",
+          (tester) async {
+        var saves = 0;
+        await pumpPage(tester, hideAppBar: true, onSaved: () => saves++);
+        await tester.enterText(urlField, "https://a.example.com");
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.enterText(urlField, "https://b.example.com #dart");
+        await pressSave(tester);
+        await pressSave(tester);
+
+        expect(await savedUrls(),
+            unorderedEquals(["https://a.example.com", "https://b.example.com"]));
+        expect(saves, 1);
+        await finishValidation(tester);
+      }, experimentalLeakTesting: ignoreGridLeaks);
+
+      testWidgets("saves nothing while the URL is wrong", (tester) async {
+        var saves = 0;
+        await pumpPage(tester, hideAppBar: true, onSaved: () => saves++);
+        await tester.enterText(urlField, "https://a.example.com");
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.enterText(urlField, "not a url");
+        await pressSave(tester);
+
+        expect(await savedUrls(), isEmpty);
+        expect(saves, 0);
+        expect(find.text("not a url"), findsOneWidget);
+
+        await tester.enterText(urlField, "");
+        await pressSave(tester);
+        expect(await savedUrls(), ["https://a.example.com"]);
+        await finishValidation(tester);
+      }, experimentalLeakTesting: ignoreGridLeaks);
+
+      testWidgets("does nothing on an empty page", (tester) async {
+        var saves = 0;
+        await pumpPage(tester, hideAppBar: true, onSaved: () => saves++);
+        await pressSave(tester);
+
+        expect(saves, 0);
+      });
     });
 
     group("Validation callbacks", () {

@@ -1,5 +1,6 @@
 import "dart:async";
 
+import "package:chenron/shared/shortcuts/app_shortcuts.dart";
 import "package:chenron/shared/suggestions/filing_context.dart";
 import "package:chenron/shared/tag_section/tag_section.dart";
 import "package:flutter/material.dart";
@@ -62,6 +63,8 @@ class _CreateLinkPageState extends State<CreateLinkPage> {
   String? _singleInputError;
   String? _generalError;
   bool _canArchive = false;
+  bool _isSaving = false;
+  final GlobalKey<LinkInputSectionState> _inputKey = GlobalKey();
   late final void Function() _disposeEffect;
 
   @override
@@ -124,111 +127,115 @@ class _CreateLinkPageState extends State<CreateLinkPage> {
   @override
   Widget build(BuildContext context) {
     return SignalBuilder(builder: (context) {
-      return Scaffold(
-        appBar: widget.hideAppBar
-            ? null
-            : AppBar(
-                title: const Text("Add Links"),
-                actions: [
-                  IconButton(
-                    key: const Key("create_link_save_button"),
-                    icon: const Icon(Icons.save),
-                    tooltip: "Save",
-                    onPressed: _saveLinks,
-                  ),
-                ],
-              ),
-        body: Column(
-          children: [
-            if (_generalError != null)
-              ErrorBanner(
-                error: _generalError!,
-                onDismiss: () => setState(() => _generalError = null),
-              ),
-            if (widget.hideAppBar && widget.onClose != null)
-              SignalBuilder(
-                builder: (context) => LinkPageHeader(
-                  onClose: widget.onClose!,
-                  onSave: _saveLinks,
-                  hasEntries: _notifier.hasEntries.value,
+      return RouteShortcuts(
+        bindings: {AppShortcuts.save: _saveLinks},
+        child: Scaffold(
+          appBar: widget.hideAppBar
+              ? null
+              : AppBar(
+                  title: const Text("Add Links"),
+                  actions: [
+                    IconButton(
+                      key: const Key("create_link_save_button"),
+                      icon: const Icon(Icons.save),
+                      tooltip: AppShortcuts.hint("Save", AppShortcuts.save),
+                      onPressed: _saveLinks,
+                    ),
+                  ],
                 ),
-              ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // The URL comes first: folders and tags are suggested by
-                      // what is used on its site.
-                      LinkInputSection(
-                        keyPrefix: "link_input",
-                        mode: _notifier.inputMode,
-                        onModeChanged: _notifier.setInputMode,
-                        onAddSingle: _handleAddSingle,
-                        onAddBulk: _handleAddBulk,
-                        folderIds: _filing.folderIds,
-                        singleInputError: _singleInputError,
-                        onErrorDismissed: () =>
-                            setState(() => _singleInputError = null),
-                      ),
-                      LinkFolderSection(
-                        selectedFolders: _selectedFolders,
-                        filing: _filing,
-                        onFoldersChanged: (folders) {
-                          setState(() {
-                            _selectedFolders = folders;
-                            _remember(folders);
-                            _notifier.setSelectedFolders(
-                              folders.map((f) => f.id).toList(),
-                            );
-                          });
-                        },
-                      ),
-                      TagSection(
-                        keyPrefix: "global_tags",
-                        title: "Global Tags",
-                        description:
-                            "Add tags to all links created in this session",
-                        tags: _notifier.globalTags,
-                        onTagAdded: _notifier.addGlobalTag,
-                        onTagRemoved: _notifier.removeGlobalTag,
-                        filing: _filing,
-                      ),
-                      LinkArchiveToggle(
-                        value: _notifier.isArchiveMode,
-                        canArchive: _canArchive,
-                        onChanged: (value) =>
-                            _notifier.setArchiveMode(value: value),
-                      ),
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: 300,
-                          maxHeight: (MediaQuery.sizeOf(context).height * 0.5)
-                              .clamp(300.0, double.infinity),
+          body: Column(
+            children: [
+              if (_generalError != null)
+                ErrorBanner(
+                  error: _generalError!,
+                  onDismiss: () => setState(() => _generalError = null),
+                ),
+              if (widget.hideAppBar && widget.onClose != null)
+                SignalBuilder(
+                  builder: (context) => LinkPageHeader(
+                    onClose: widget.onClose!,
+                    onSave: _saveLinks,
+                    hasEntries: _notifier.hasEntries.value,
+                  ),
+                ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // The URL comes first: folders and tags are suggested by
+                        // what is used on its site.
+                        LinkInputSection(
+                          key: _inputKey,
+                          keyPrefix: "link_input",
+                          mode: _notifier.inputMode,
+                          onModeChanged: _notifier.setInputMode,
+                          onAddSingle: _handleAddSingle,
+                          onAddBulk: _handleAddBulk,
+                          folderIds: _filing.folderIds,
+                          singleInputError: _singleInputError,
+                          onErrorDismissed: () =>
+                              setState(() => _singleInputError = null),
                         ),
-                        child: SignalBuilder(
-                          builder: (context) => LinkTableSection(
-                            entries: _notifier.entries,
-                            notifier: _tableNotifier,
-                            onEdit: _handleEdit,
-                            onDelete: _handleDelete,
-                            onDeleteSelected: _handleDeleteSelected,
-                            onClearAll: _handleClearAll,
-                            folderNames: _knownFolders
-                                .map((id, f) => MapEntry(id, f.title)),
-                            globalTags: _notifier.globalTags,
+                        LinkFolderSection(
+                          selectedFolders: _selectedFolders,
+                          filing: _filing,
+                          onFoldersChanged: (folders) {
+                            setState(() {
+                              _selectedFolders = folders;
+                              _remember(folders);
+                              _notifier.setSelectedFolders(
+                                folders.map((f) => f.id).toList(),
+                              );
+                            });
+                          },
+                        ),
+                        TagSection(
+                          keyPrefix: "global_tags",
+                          title: "Global Tags",
+                          description:
+                              "Add tags to all links created in this session",
+                          tags: _notifier.globalTags,
+                          onTagAdded: _notifier.addGlobalTag,
+                          onTagRemoved: _notifier.removeGlobalTag,
+                          filing: _filing,
+                        ),
+                        LinkArchiveToggle(
+                          value: _notifier.isArchiveMode,
+                          canArchive: _canArchive,
+                          onChanged: (value) =>
+                              _notifier.setArchiveMode(value: value),
+                        ),
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: 300,
+                            maxHeight: (MediaQuery.sizeOf(context).height * 0.5)
+                                .clamp(300.0, double.infinity),
+                          ),
+                          child: SignalBuilder(
+                            builder: (context) => LinkTableSection(
+                              entries: _notifier.entries,
+                              notifier: _tableNotifier,
+                              onEdit: _handleEdit,
+                              onDelete: _handleDelete,
+                              onDeleteSelected: _handleDeleteSelected,
+                              onClearAll: _handleClearAll,
+                              folderNames: _knownFolders
+                                  .map((id, f) => MapEntry(id, f.title)),
+                              globalTags: _notifier.globalTags,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
     });
@@ -371,9 +378,13 @@ class _CreateLinkPageState extends State<CreateLinkPage> {
     _notifier.clearEntries();
   }
 
+  /// Saves all links, including one that is typed but not added yet.
   Future<void> _saveLinks() async {
-    if (_notifier.entries.isEmpty) return;
+    if (_isSaving) return;
+    final isInputAdded = _inputKey.currentState?.submit() ?? true;
+    if (!isInputAdded || _notifier.entries.isEmpty) return;
 
+    _isSaving = true;
     try {
       final savedCount = await LinkPersistenceService().saveLinks(
         entries: _notifier.entries,
@@ -399,6 +410,7 @@ class _CreateLinkPageState extends State<CreateLinkPage> {
         }
       }
     } catch (e) {
+      _isSaving = false;
       if (mounted) {
         setState(() {
           _generalError = userErrorMessage(e);

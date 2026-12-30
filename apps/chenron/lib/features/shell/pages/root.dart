@@ -15,6 +15,7 @@ import "package:chenron/features/settings/models/settings_category.dart";
 import "package:chenron/features/settings/ui/settings_navigation_rail.dart";
 import "package:chenron/features/folder_viewer/pages/folder_viewer_page.dart";
 import "package:chenron/shared/navigation/activity_log_request.dart";
+import "package:chenron/shared/shortcuts/app_shortcuts.dart";
 import "package:chenron/shared/viewer/item_handler.dart";
 import "package:app_logger/app_logger.dart";
 import "package:database/features.dart";
@@ -88,6 +89,10 @@ class _RootPageState extends State<RootPage> {
       ),
     ));
   }
+
+  /// Whether leaving the current page keeps everything entered there.
+  bool get _canLeavePage =>
+      !_currentPage.isCreateFlow && _currentPage != AppPage.settings;
 
   void _navigateToCreatePage(FolderItemType type) {
     final page = switch (type) {
@@ -188,63 +193,72 @@ class _RootPageState extends State<RootPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: ShellAppBar(
-        currentPage: _currentPage,
-        onSettingsPressed: _navigateToSettings,
-        onActivityLogPressed: _navigateToActivityLog,
-        onBack: _returnToPreviousPage,
-        searchFilter: _searchFilter,
-      ),
-      body: Row(
-        children: [
-          if (_currentPage == AppPage.settings)
-            SettingsNavigationRail(
-              selectedCategory: _settingsCategory,
-              onCategorySelected: (cat) =>
-                  setState(() => _settingsCategory = cat),
-              isExtended: _isExtended,
-              onToggleExtended: () =>
-                  setState(() => _isExtended = !_isExtended),
-              onBack: _returnFromSettings,
-            )
-          else
-            FoldersNavigationRail(
-              selectedFolderId: _selectedFolderId,
-              onFolderSelected: _handleFolderSelected,
-              isExtended: _isExtended,
-              onToggleExtended: () =>
-                  setState(() => _isExtended = !_isExtended),
-              onAddPressed: _showCreateModal,
-              currentSection: _currentSection,
-              onSectionSelected: _handleSectionSelected,
-            ),
-          const VerticalDivider(thickness: 1, width: 1),
-          Expanded(
-            child: AnimatedSwitcher(
-              duration: kDefaultAnimationDuration,
-              switchInCurve: Curves.easeInOut,
-              switchOutCurve: Curves.easeInOut,
-              child: KeyedSubtree(
-                key: ValueKey(_currentPage.name),
-                child: CurrentPageBuilder(
-                  currentPage: _currentPage,
-                  currentSection: _currentSection,
-                  searchFilter: _searchFilter,
-                  onClose: _returnToPreviousPage,
-                  onSaved: _handleSaved,
-                  settingsCategory: _settingsCategory,
-                  activityLogInitialStatuses: _activityLogInitialStatuses,
-                  database: locator
-                      .get<Signal<AppDatabaseLifecycle>>()
-                      .value
-                      .appDatabase,
+    return RouteShortcuts(
+      bindings: {
+        AppShortcuts.newLink: _canLeavePage
+            ? () => _navigateToCreatePage(FolderItemType.link)
+            : null,
+        AppShortcuts.search:
+            _currentPage.isMainView ? _searchFilter.controller.focus : null,
+      },
+      child: Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        appBar: ShellAppBar(
+          currentPage: _currentPage,
+          onSettingsPressed: _navigateToSettings,
+          onActivityLogPressed: _navigateToActivityLog,
+          onBack: _returnToPreviousPage,
+          searchFilter: _searchFilter,
+        ),
+        body: Row(
+          children: [
+            if (_currentPage == AppPage.settings)
+              SettingsNavigationRail(
+                selectedCategory: _settingsCategory,
+                onCategorySelected: (cat) =>
+                    setState(() => _settingsCategory = cat),
+                isExtended: _isExtended,
+                onToggleExtended: () =>
+                    setState(() => _isExtended = !_isExtended),
+                onBack: _returnFromSettings,
+              )
+            else
+              FoldersNavigationRail(
+                selectedFolderId: _selectedFolderId,
+                onFolderSelected: _handleFolderSelected,
+                isExtended: _isExtended,
+                onToggleExtended: () =>
+                    setState(() => _isExtended = !_isExtended),
+                onAddPressed: _showCreateModal,
+                currentSection: _currentSection,
+                onSectionSelected: _handleSectionSelected,
+              ),
+            const VerticalDivider(thickness: 1, width: 1),
+            Expanded(
+              child: AnimatedSwitcher(
+                duration: kDefaultAnimationDuration,
+                switchInCurve: Curves.easeInOut,
+                switchOutCurve: Curves.easeInOut,
+                child: KeyedSubtree(
+                  key: ValueKey(_currentPage.name),
+                  child: CurrentPageBuilder(
+                    currentPage: _currentPage,
+                    currentSection: _currentSection,
+                    searchFilter: _searchFilter,
+                    onClose: _returnToPreviousPage,
+                    onSaved: _handleSaved,
+                    settingsCategory: _settingsCategory,
+                    activityLogInitialStatuses: _activityLogInitialStatuses,
+                    database: locator
+                        .get<Signal<AppDatabaseLifecycle>>()
+                        .value
+                        .appDatabase,
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

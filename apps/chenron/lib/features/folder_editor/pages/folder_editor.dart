@@ -3,6 +3,7 @@ import "dart:async";
 import "package:chenron/components/forms/folder_form.dart";
 import "package:chenron/features/folder_editor/notifiers/folder_editor_notifier.dart";
 import "package:chenron/features/folder_editor/widgets/folder_items_section.dart";
+import "package:chenron/shared/shortcuts/app_shortcuts.dart";
 import "package:signals/signals_flutter.dart";
 
 /// Page for editing an existing folder
@@ -83,61 +84,68 @@ class _FolderEditorState extends State<FolderEditor> {
           _notifier.hasChanges.value &&
           _notifier.state.value != FolderEditorState.saving;
 
-      return Scaffold(
-        appBar: widget.hideAppBar
-            ? null
-            : AppBar(
-                title: const Text("Edit Folder"),
-                actions: [
-                  IconButton(
-                    icon: const Icon(Icons.save),
-                    tooltip: "Save",
-                    onPressed: canSave ? _handleSave : null,
-                  ),
-                ],
-              ),
-        body: Column(
-          children: [
-            if (widget.hideAppBar && widget.onClose != null)
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(color: theme.colorScheme.outlineVariant),
-                  ),
-                ),
-                child: Row(
-                  children: [
+      return RouteShortcuts(
+        bindings: {AppShortcuts.save: canSave ? _handleSave : null},
+        child: Scaffold(
+          appBar: widget.hideAppBar
+              ? null
+              : AppBar(
+                  title: const Text("Edit Folder"),
+                  actions: [
                     IconButton(
-                      icon: const Icon(Icons.close),
-                      onPressed: widget.onClose,
-                      tooltip: "Close",
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      "Edit Folder",
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const Spacer(),
-                    FilledButton.icon(
+                      icon: const Icon(Icons.save),
+                      tooltip: AppShortcuts.hint("Save", AppShortcuts.save),
                       onPressed: canSave ? _handleSave : null,
-                      icon: const Icon(Icons.save, size: 18),
-                      label: const Text("Save"),
                     ),
                   ],
                 ),
+          body: Column(
+            children: [
+              if (widget.hideAppBar && widget.onClose != null)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom:
+                          BorderSide(color: theme.colorScheme.outlineVariant),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: widget.onClose,
+                        tooltip: "Close",
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        "Edit Folder",
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const Spacer(),
+                      Tooltip(
+                        message: AppShortcuts.hint("Save", AppShortcuts.save),
+                        child: FilledButton.icon(
+                          onPressed: canSave ? _handleSave : null,
+                          icon: const Icon(Icons.save, size: 18),
+                          label: const Text("Save"),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              Expanded(
+                child: SectionBody(
+                  notifier: _notifier,
+                  folderId: widget.folderId,
+                  isFormValid: _isFormValid,
+                ),
               ),
-            Expanded(
-              child: SectionBody(
-                notifier: _notifier,
-                folderId: widget.folderId,
-                isFormValid: _isFormValid,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
     });

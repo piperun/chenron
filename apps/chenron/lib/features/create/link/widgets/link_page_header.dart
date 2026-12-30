@@ -1,3 +1,4 @@
+import "package:chenron/shared/shortcuts/app_shortcuts.dart";
 import "package:flutter/material.dart";
 import "package:vibe/vibe.dart";
 
@@ -39,11 +40,14 @@ class LinkPageHeader extends StatelessWidget {
             ),
           ),
           const Spacer(),
-          MinorButton(
-            key: const Key("create_link_header_save_button"),
-            label: "Save",
-            icon: Icons.save,
-            onPressed: hasEntries ? onSave : null,
+          Tooltip(
+            message: AppShortcuts.hint("Save", AppShortcuts.save),
+            child: MinorButton(
+              key: const Key("create_link_header_save_button"),
+              label: "Save",
+              icon: Icons.save,
+              onPressed: hasEntries ? onSave : null,
+            ),
           ),
         ],
       ),

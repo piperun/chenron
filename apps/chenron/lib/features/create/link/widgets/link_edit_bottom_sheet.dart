@@ -4,6 +4,7 @@ import "package:chenron/features/create/link/models/link_entry.dart";
 import "package:chenron/features/create/link/widgets/link_archive_toggle.dart";
 import "package:chenron/shared/bottom_sheet/bottom_sheet_scaffold.dart";
 import "package:chenron/shared/bottom_sheet/sheet_action_bar.dart";
+import "package:chenron/shared/shortcuts/app_shortcuts.dart";
 import "package:chenron/shared/suggestions/filing_context.dart";
 import "package:chenron/shared/suggestions/tag_input.dart";
 import "package:chenron/shared/ui/folder_picker.dart";
@@ -83,60 +84,66 @@ class _LinkEditBottomSheetState extends State<LinkEditBottomSheet> {
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.viewInsetsOf(context).bottom;
 
-    return BottomSheetScaffold(
-      headerIcon: Icons.edit,
-      title: "Edit Link",
-      onClose: widget.onCancel,
-      bodyBuilder: (scrollController) => SingleChildScrollView(
-        controller: scrollController,
-        padding: EdgeInsets.only(
-          left: 16,
-          right: 16,
-          top: 16,
-          bottom: bottomPadding + 16,
+    return RouteShortcuts(
+      bindings: {AppShortcuts.save: _handleSave},
+      child: BottomSheetScaffold(
+        headerIcon: Icons.edit,
+        title: "Edit Link",
+        onClose: widget.onCancel,
+        bodyBuilder: (scrollController) => SingleChildScrollView(
+          controller: scrollController,
+          padding: EdgeInsets.only(
+            left: 16,
+            right: 16,
+            top: 16,
+            bottom: bottomPadding + 16,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _UrlField(controller: _urlController),
+              const SizedBox(height: 20),
+              const _SectionTitle("Tags"),
+              const SizedBox(height: 8),
+              TagInput(
+                tags: _tags,
+                filing: _filing,
+                onTagAdded: (tag) => setState(() => _tags.add(tag)),
+                onTagRemoved: (tag) => setState(() => _tags.remove(tag)),
+              ),
+              const SizedBox(height: 20),
+              FolderPicker(
+                initialFolders: _currentFolders,
+                filing: _filing,
+                onFoldersSelected: (folders) {
+                  setState(() => _currentFolders = folders);
+                },
+              ),
+              const SizedBox(height: 20),
+              _ArchiveToggle(
+                value: _isArchived,
+                canArchive: widget.canArchive,
+                onChanged: (value) => setState(() => _isArchived = value),
+              ),
+            ],
+          ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _UrlField(controller: _urlController),
-            const SizedBox(height: 20),
-            const _SectionTitle("Tags"),
-            const SizedBox(height: 8),
-            TagInput(
-              tags: _tags,
-              filing: _filing,
-              onTagAdded: (tag) => setState(() => _tags.add(tag)),
-              onTagRemoved: (tag) => setState(() => _tags.remove(tag)),
+        actions: SheetActionBar(
+          trailing: [
+            TextButton(
+              onPressed: widget.onCancel,
+              child: const Text("Cancel"),
             ),
-            const SizedBox(height: 20),
-            FolderPicker(
-              initialFolders: _currentFolders,
-              filing: _filing,
-              onFoldersSelected: (folders) {
-                setState(() => _currentFolders = folders);
-              },
-            ),
-            const SizedBox(height: 20),
-            _ArchiveToggle(
-              value: _isArchived,
-              canArchive: widget.canArchive,
-              onChanged: (value) => setState(() => _isArchived = value),
+            Tooltip(
+              message: AppShortcuts.hint("Update", AppShortcuts.save),
+              child: FilledButton.icon(
+                onPressed: _handleSave,
+                icon: const Icon(Icons.save, size: 18),
+                label: const Text("Update"),
+              ),
             ),
           ],
         ),
-      ),
-      actions: SheetActionBar(
-        trailing: [
-          TextButton(
-            onPressed: widget.onCancel,
-            child: const Text("Cancel"),
-          ),
-          FilledButton.icon(
-            onPressed: _handleSave,
-            icon: const Icon(Icons.save, size: 18),
-            label: const Text("Update"),
-          ),
-        ],
       ),
     );
   }

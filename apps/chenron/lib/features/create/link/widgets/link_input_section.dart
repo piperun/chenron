@@ -38,10 +38,10 @@ class LinkInputSection extends StatefulWidget {
   });
 
   @override
-  State<LinkInputSection> createState() => _LinkInputSectionState();
+  State<LinkInputSection> createState() => LinkInputSectionState();
 }
 
-class _LinkInputSectionState extends State<LinkInputSection> {
+class LinkInputSectionState extends State<LinkInputSection> {
   final TextEditingController _singleController = TextEditingController();
   final GlobalKey<EditableCodeFieldState> _bulkFieldKey = GlobalKey();
   BulkValidationResult? _bulkValidationResult;
@@ -63,6 +63,15 @@ class _LinkInputSectionState extends State<LinkInputSection> {
     _singleController.removeListener(_onTextChanged);
     _singleController.dispose();
     super.dispose();
+  }
+
+  /// Adds what is typed, if anything. Returns false if some of it can't be
+  /// added; the reason is shown then.
+  bool submit() {
+    _handleAdd();
+    return widget.mode == InputMode.single
+        ? _singleController.text.trim().isEmpty
+        : !(_bulkValidationResult?.hasErrors ?? false);
   }
 
   void _handleAdd() {

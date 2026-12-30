@@ -3,6 +3,9 @@ import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:chenron/features/create/link/widgets/link_edit_bottom_sheet.dart";
 import "package:chenron/features/create/link/models/link_entry.dart";
+import "package:flutter/services.dart";
+
+import "../../../../support/shortcuts.dart";
 
 void main() {
   LinkEntry makeEntry({
@@ -227,6 +230,20 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(savedEntry!.isArchived, true);
+    });
+
+    testWidgets("Ctrl+S updates the link", (tester) async {
+      LinkEntry? savedEntry;
+      await tester.pumpWidget(buildSheet(
+        onSave: (entry, _) => savedEntry = entry,
+      ));
+      await tester.tap(find.text("Open"));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+          find.byType(TextField).first, "https://new.example.com");
+      await pressShortcut(tester, LogicalKeyboardKey.keyS);
+
+      expect(savedEntry?.url, "https://new.example.com");
     });
 
     testWidgets("shows snackbar for empty URL on save", (tester) async {

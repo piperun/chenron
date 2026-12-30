@@ -2,6 +2,7 @@ import "dart:async";
 
 import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
+import "package:chenron/features/create/link/pages/create_link.dart";
 import "package:chenron/features/folder_viewer/pages/folder_viewer_page.dart";
 import "package:chenron/features/folder_viewer/services/folder_viewer_service.dart";
 import "package:chenron/features/settings/coordinator/settings_coordinator.dart";
@@ -12,12 +13,17 @@ import "package:chenron/features/theme/state/theme_options_store.dart";
 import "package:chenron/features/viewer/pages/viewer.dart";
 import "package:chenron/services/activity_tracker.dart";
 import "package:chenron_mockups/chenron_mockups.dart";
+import "package:cache_manager/cache_manager.dart";
 import "package:catalog/catalog.dart";
 import "package:database/database.dart";
 import "package:database/features.dart";
 import "package:signals/signals.dart";
 import "package:get_it/get_it.dart";
+import "package:flutter/services.dart";
 import "package:shared_preferences/shared_preferences.dart";
+
+import "../../support/leaks.dart";
+import "../../support/shortcuts.dart";
 
 class _MockAppDatabaseLifecycle extends AppDatabaseLifecycle {
   final AppDatabase _injected;
@@ -248,6 +254,49 @@ void main() {
       expect(find.byType(FolderViewerPage), findsNWidgets(2));
       expect(find.byType(Viewer), findsNothing);
     });
+
+    testWidgets("Ctrl+K goes to the search and Ctrl+N adds a link here",
+        (tester) async {
+      _unmountAfterTest(tester);
+      await tester.binding.setSurfaceSize(const Size(2000, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      GetIt.I.registerSingleton<MetadataService>(MetadataService(
+        cache: MetadataCache(),
+        failures: FailureTracker(),
+        domainCircuitBreaker: DomainCircuitBreaker(),
+        fetcher: (_, {previous}) async => const MetadataRejected(
+          kind: MetadataFailureKind.blocked,
+          reason: "request blocked",
+          statusCode: 403,
+          elapsed: Duration.zero,
+        ),
+      ));
+      await tester.pumpWidget(buildViewer(folderId: testFolderId));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
+
+      await pressShortcut(tester, LogicalKeyboardKey.keyK);
+      await tester.pump();
+      final search = tester.widget<EditableText>(find.byType(EditableText));
+      expect(search.focusNode.hasFocus, isTrue);
+
+      await pressShortcut(tester, LogicalKeyboardKey.keyN);
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      tester.testTextInput.enterText("https://here.example.com");
+      await tester.pump();
+      await pressShortcut(tester, LogicalKeyboardKey.keyS);
+      for (var i = 0; i < 50; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      expect(find.byType(CreateLinkPage), findsNothing);
+      final folder = (await mockDb.getFolder(testFolderId))!;
+      expect(folder.items.whereType<LinkItem>().map((link) => link.url),
+          ["https://here.example.com"]);
+      expect(find.textContaining("here.example.com"), findsWidgets);
+    }, experimentalLeakTesting: ignoreGridLeaks);
 
     testWidgets("folder filters replace the query without loading all rows",
         (tester) async {
