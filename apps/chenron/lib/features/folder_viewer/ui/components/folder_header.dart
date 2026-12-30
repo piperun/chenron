@@ -165,12 +165,14 @@ class _ActionRow extends StatelessWidget {
         _ChromeIconButton(
           backgroundColor: neutralBg,
           onTap: onBack,
+          tooltip: "Back",
           child: Icon(Icons.arrow_back, size: 18, color: neutralIcon),
         ),
         const SizedBox(width: 8),
         _ChromeIconButton(
           backgroundColor: neutralBg,
           onTap: onHome,
+          tooltip: "Home",
           child: Icon(Icons.home, size: 18, color: neutralIcon),
         ),
         const Spacer(),
@@ -178,6 +180,7 @@ class _ActionRow extends StatelessWidget {
           _ChromeIconButton(
             backgroundColor: neutralBg,
             onTap: onEdit,
+            tooltip: "Edit folder",
             child: Icon(Icons.edit, size: 20, color: neutralIcon),
           ),
           const SizedBox(width: 8),
@@ -186,6 +189,7 @@ class _ActionRow extends StatelessWidget {
           _ChromeIconButton(
             backgroundColor: theme.colorScheme.error.withValues(alpha: 0.2),
             onTap: onDelete,
+            tooltip: "Delete folder",
             child: Icon(Icons.delete,
                 size: 20, color: theme.colorScheme.error),
           ),
@@ -196,6 +200,7 @@ class _ActionRow extends StatelessWidget {
         _ChromeIconButton(
           backgroundColor: neutralBg,
           onTap: onToggleLock,
+          tooltip: isLocked ? "Unlock header" : "Lock header",
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 200),
             transitionBuilder: (child, animation) => FadeTransition(
@@ -214,6 +219,7 @@ class _ActionRow extends StatelessWidget {
         _ChromeIconButton(
           backgroundColor: foreground.withValues(alpha: isLocked ? 0.04 : 0.08),
           onTap: isLocked ? null : onToggle,
+          tooltip: isExpanded ? "Collapse header" : "Expand header",
           child: Icon(
             isExpanded ? Icons.expand_less : Icons.expand_more,
             size: 20,
@@ -229,24 +235,29 @@ class _ChromeIconButton extends StatelessWidget {
   final Widget child;
   final Color backgroundColor;
   final VoidCallback? onTap;
+  final String tooltip;
 
   const _ChromeIconButton({
     required this.child,
     required this.backgroundColor,
     required this.onTap,
+    required this.tooltip,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: backgroundColor,
-      borderRadius: BorderRadius.circular(6),
-      child: InkWell(
-        onTap: onTap,
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: backgroundColor,
         borderRadius: BorderRadius.circular(6),
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: child,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(6),
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: child,
+          ),
         ),
       ),
     );

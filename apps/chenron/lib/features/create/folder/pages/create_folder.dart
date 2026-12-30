@@ -63,6 +63,7 @@ class _CreateFolderPageState extends State<CreateFolderPage> {
                 IconButton(
                   key: const Key("create_folder_save_button"),
                   icon: const Icon(Icons.save),
+                  tooltip: "Save",
                   onPressed: _isFormValid ? _saveFolder : null,
                 ),
               ],

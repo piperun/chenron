@@ -90,14 +90,20 @@ class _RootPageState extends State<RootPage> {
   }
 
   void _navigateToCreatePage(FolderItemType type) {
+    final page = switch (type) {
+      FolderItemType.link => AppPage.createLink,
+      FolderItemType.folder => AppPage.createFolder,
+      FolderItemType.document => null, // TODO: Update when document page exists
+    };
+    if (page == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Documents can't be added yet")),
+      );
+      return;
+    }
     setState(() {
       _previousPage = _currentPage;
-      _currentPage = switch (type) {
-        FolderItemType.link => AppPage.createLink,
-        FolderItemType.folder => AppPage.createFolder,
-        FolderItemType.document =>
-          AppPage.createFolder, // TODO: Update when document page exists
-      };
+      _currentPage = page;
     });
   }
 
@@ -136,13 +142,25 @@ class _RootPageState extends State<RootPage> {
         builder: (context) => FolderViewerPage(
           folderId: folderId,
           onItemTap: openFolderItem,
-          onTagSearch: (query) {
-            _searchFilter.controller.value = query;
-            _searchFilter.controller.onSubmitted?.call(query);
-          },
+          onTagSearch: _searchInViewer,
         ),
       ),
     ));
+  }
+
+  void _searchInViewer(String query) {
+    // Leaving a create page would throw away what was entered there.
+    if (!_currentPage.isCreateFlow) {
+      setState(() {
+        _currentPage = AppPage.statistics;
+        _currentSection = NavigationSection.viewer;
+      });
+    }
+    _searchFilter.controller.value = query;
+    // The viewer listens for submitted searches only once it is on screen.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _searchFilter.controller.onSubmitted?.call(query);
+    });
   }
 
   void _navigateToActivityLog({Set<String> initialStatuses = const {}}) {

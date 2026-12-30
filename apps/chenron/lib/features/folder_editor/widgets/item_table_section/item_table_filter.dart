@@ -20,6 +20,7 @@ class ItemTableFilter extends StatelessWidget {
                 suffixIcon: controller.searchQuery.value.isNotEmpty
                     ? IconButton(
                         icon: const Icon(Icons.clear),
+                        tooltip: "Clear search",
                         onPressed: controller.clearSearch,
                       )
                     : null,

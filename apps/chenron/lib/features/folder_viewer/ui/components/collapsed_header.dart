@@ -39,10 +39,12 @@ class CollapsedHeader extends StatelessWidget {
           IconButton(
             icon: Icon(Icons.arrow_back, color: foreground),
             onPressed: onBack,
+            tooltip: "Back",
           ),
           IconButton(
             icon: Icon(Icons.home, color: foreground),
             onPressed: onHome,
+            tooltip: "Home",
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -75,6 +77,7 @@ class CollapsedHeader extends StatelessWidget {
               ),
             ),
             onPressed: onToggleLock,
+            tooltip: isHeaderLocked ? "Unlock header" : "Lock header",
           ),
           Icon(
             isHeaderExpanded ? Icons.expand_less : Icons.expand_more,
