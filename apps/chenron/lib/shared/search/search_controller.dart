@@ -29,9 +29,13 @@ class SearchBarController {
   /// Current query value
   String get value => _query.value;
 
-  /// Set the query programmatically
+  /// Set the query programmatically, with the caret at the end so typing can
+  /// go on from there
   set value(String newValue) {
-    _textController.text = newValue;
+    _textController.value = TextEditingValue(
+      text: newValue,
+      selection: TextSelection.collapsed(offset: newValue.length),
+    );
     // Signal updates automatically via listener
   }
 

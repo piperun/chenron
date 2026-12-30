@@ -80,10 +80,7 @@ class _GlobalSearchBarState extends State<GlobalSearchBar> {
 
   @override
   Widget build(BuildContext context) {
-    final searchBar = _GlobalSearchBarView(
-      controller: _queryController,
-      onSubmittedExternal: widget.externalController?.onSubmitted,
-    );
+    final searchBar = _GlobalSearchBarView(controller: _queryController);
 
     if (!_featureManager.has(SearchFeature.suggestions)) return searchBar;
 
@@ -114,12 +111,8 @@ class _GlobalSearchBarState extends State<GlobalSearchBar> {
 
 class _GlobalSearchBarView extends StatelessWidget {
   final SearchBarController controller;
-  final ValueChanged<String>? onSubmittedExternal;
 
-  const _GlobalSearchBarView({
-    required this.controller,
-    required this.onSubmittedExternal,
-  });
+  const _GlobalSearchBarView({required this.controller});
 
   @override
   Widget build(BuildContext context) {
@@ -128,7 +121,8 @@ class _GlobalSearchBarView extends StatelessWidget {
       controller: controller.textController,
       hintText: "Search across all items...",
       leading: const Icon(Icons.search),
-      onSubmitted: (value) => onSubmittedExternal?.call(value),
+      // Looked up on use: pages register their handler after this is built.
+      onSubmitted: (value) => controller.onSubmitted?.call(value),
       trailing: [
         SignalBuilder(builder: (context) {
           final hasQuery = controller.query.value.isNotEmpty;
