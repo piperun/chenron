@@ -33,6 +33,9 @@ export "src/features/tag/read.dart";
 export "src/features/tag/update.dart";
 export "src/features/tag/remove.dart";
 
+// Tag and folder suggestions
+export "src/features/suggestion/read.dart";
+
 // User Config operations
 export "src/features/user_config/create.dart";
 export "src/features/user_config/read.dart";
