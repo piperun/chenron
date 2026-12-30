@@ -1,3 +1,4 @@
+import "dart:async";
 import "dart:convert";
 import "dart:io";
 
@@ -226,10 +227,36 @@ void main() {
         (await send("links", {"url": "https://example.com", "tags": "a"}))
             .status,
         400);
-    expect((await send("links", "x" * 70000)).status, 400);
+    expect((await send("links", "x" * 70000)).status, 413);
     expect((await send("nothing", <String, Object>{})).status, 404);
     expect((await send("links", null, method: "GET")).status, 405);
     expect(await urls(), isEmpty);
+  });
+
+  test("a refusal arrives and leaves the connection usable", () async {
+    final socket = await Socket.connect("127.0.0.1", server.port!);
+    addTearDown(socket.destroy);
+    final statuses = StreamIterator(utf8.decoder
+        .bind(socket)
+        .transform(const LineSplitter())
+        .where((line) => line.startsWith("HTTP/1.1 ")));
+
+    Future<String> post(String body, {String as = code}) async {
+      socket.write("POST /v1/page HTTP/1.1\r\n"
+          "Host: 127.0.0.1:${server.port}\r\n"
+          "Authorization: Bearer $as\r\n"
+          "Content-Length: ${body.length}\r\n\r\n");
+      await socket.flush();
+      // Separately, so that the server can answer before it has the body.
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      socket.write(body);
+      return await statuses.moveNext() ? statuses.current : "closed";
+    }
+
+    const page = '{"url": "https://example.com"}';
+    expect(await post(page, as: "wrong"), contains("401"));
+    expect(await post("x" * 1000000), contains("413"));
+    expect(await post(page), contains("200"));
   });
 
   group("a page", () {
