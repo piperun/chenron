@@ -17,7 +17,8 @@ A desktop-focused link and bookmark manager. Similar in spirit to
 
 ## Keyboard shortcuts
 
-On macOS, use Cmd instead of Ctrl.
+You can change them in Settings → Shortcuts. On macOS, the default is Cmd
+instead of Ctrl.
 
 | Keys | Action |
 | --- | --- |

@@ -85,7 +85,7 @@ class _FolderEditorState extends State<FolderEditor> {
           _notifier.state.value != FolderEditorState.saving;
 
       return RouteShortcuts(
-        bindings: {AppShortcuts.save: canSave ? _handleSave : null},
+        bindings: {AppShortcut.save: canSave ? _handleSave : null},
         child: Scaffold(
           appBar: widget.hideAppBar
               ? null
@@ -94,7 +94,7 @@ class _FolderEditorState extends State<FolderEditor> {
                   actions: [
                     IconButton(
                       icon: const Icon(Icons.save),
-                      tooltip: AppShortcuts.hint("Save", AppShortcuts.save),
+                      tooltip: AppShortcut.save.hint("Save"),
                       onPressed: canSave ? _handleSave : null,
                     ),
                   ],
@@ -127,7 +127,7 @@ class _FolderEditorState extends State<FolderEditor> {
                       ),
                       const Spacer(),
                       Tooltip(
-                        message: AppShortcuts.hint("Save", AppShortcuts.save),
+                        message: AppShortcut.save.hint("Save"),
                         child: FilledButton.icon(
                           onPressed: canSave ? _handleSave : null,
                           icon: const Icon(Icons.save, size: 18),

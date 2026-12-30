@@ -85,7 +85,7 @@ class _LinkEditBottomSheetState extends State<LinkEditBottomSheet> {
     final bottomPadding = MediaQuery.viewInsetsOf(context).bottom;
 
     return RouteShortcuts(
-      bindings: {AppShortcuts.save: _handleSave},
+      bindings: {AppShortcut.save: _handleSave},
       child: BottomSheetScaffold(
         headerIcon: Icons.edit,
         title: "Edit Link",
@@ -135,7 +135,7 @@ class _LinkEditBottomSheetState extends State<LinkEditBottomSheet> {
               child: const Text("Cancel"),
             ),
             Tooltip(
-              message: AppShortcuts.hint("Update", AppShortcuts.save),
+              message: AppShortcut.save.hint("Update"),
               child: FilledButton.icon(
                 onPressed: _handleSave,
                 icon: const Icon(Icons.save, size: 18),

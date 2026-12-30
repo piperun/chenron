@@ -8,6 +8,7 @@ import "package:chenron/features/shell/pages/root.dart";
 import "package:chenron/features/theme/state/theme_manager.dart";
 import "package:chenron/features/theme/state/theme_notifier.dart";
 import "package:chenron/features/theme/state/theme_options_store.dart";
+import "package:chenron/shared/shortcuts/app_shortcuts.dart";
 import "package:chenron_mockups/chenron_mockups.dart";
 import "package:database/database.dart";
 import "package:drift/native.dart";
@@ -128,8 +129,7 @@ void main() {
     await closeApp(tester);
   });
 
-  testWidgets("Ctrl+N opens a new link, ready to type the URL",
-      (tester) async {
+  testWidgets("Ctrl+N opens a new link, ready to type the URL", (tester) async {
     await pumpApp(tester);
     // Also while typing somewhere else.
     await tester.tap(search);
@@ -173,7 +173,34 @@ void main() {
     await closeApp(tester);
   });
 
-  testWidgets("the add dialog tells the shortcut and that documents can't "
+  testWidgets("a shortcut changed in the settings works on every page",
+      (tester) async {
+    addTearDown(() => chosenShortcutKeys.value = {});
+    await pumpApp(tester);
+    await tester.tap(find.byTooltip("Settings"));
+    await settle(tester);
+    await tester.tap(find.text("Shortcuts"));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key("shortcut_keys_search")));
+    await settle(tester);
+    await pressShortcut(tester, LogicalKeyboardKey.keyL);
+    await settle(tester);
+    expect(find.text("Ctrl+L"), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey("settings-navigation-back")));
+    await settle(tester);
+    expect(find.text("Search across all items... (Ctrl+L)"), findsOneWidget);
+    await pressShortcut(tester, LogicalKeyboardKey.keyK);
+    await tester.pump();
+    expect(tester.widget<SearchBar>(search).focusNode!.hasFocus, isFalse);
+    await pressShortcut(tester, LogicalKeyboardKey.keyL);
+    await tester.pump();
+    expect(tester.widget<SearchBar>(search).focusNode!.hasFocus, isTrue);
+    await closeApp(tester);
+  });
+
+  testWidgets(
+      "the add dialog tells the shortcut and that documents can't "
       "be added", (tester) async {
     await pumpApp(tester);
     await tester.tap(find.text("Add New"));

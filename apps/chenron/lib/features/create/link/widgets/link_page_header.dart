@@ -41,7 +41,7 @@ class LinkPageHeader extends StatelessWidget {
           ),
           const Spacer(),
           Tooltip(
-            message: AppShortcuts.hint("Save", AppShortcuts.save),
+            message: AppShortcut.save.hint("Save"),
             child: MinorButton(
               key: const Key("create_link_header_save_button"),
               label: "Save",

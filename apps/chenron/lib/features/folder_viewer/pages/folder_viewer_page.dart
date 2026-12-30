@@ -215,9 +215,9 @@ class _FolderViewerPageState extends State<FolderViewerPage> {
           final result = snapshot.data;
           return RouteShortcuts(
             bindings: {
-              AppShortcuts.newLink:
+              AppShortcut.newLink:
                   result == null ? null : () => _handleAddLink(result.data),
-              AppShortcuts.search: _presenter.searchFilter.controller.focus,
+              AppShortcut.search: _presenter.searchFilter.controller.focus,
             },
             child: Column(
               children: [

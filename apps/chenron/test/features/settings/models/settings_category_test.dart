@@ -10,6 +10,7 @@ void main() {
         SettingsCategory.archive,
         SettingsCategory.importExport,
         SettingsCategory.browserExtension,
+        SettingsCategory.shortcuts,
         SettingsCategory.tags,
       ]);
     });

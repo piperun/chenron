@@ -195,10 +195,10 @@ class _RootPageState extends State<RootPage> {
   Widget build(BuildContext context) {
     return RouteShortcuts(
       bindings: {
-        AppShortcuts.newLink: _canLeavePage
+        AppShortcut.newLink: _canLeavePage
             ? () => _navigateToCreatePage(FolderItemType.link)
             : null,
-        AppShortcuts.search:
+        AppShortcut.search:
             _currentPage.isMainView ? _searchFilter.controller.focus : null,
       },
       child: Scaffold(

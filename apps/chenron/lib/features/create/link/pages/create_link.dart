@@ -128,7 +128,7 @@ class _CreateLinkPageState extends State<CreateLinkPage> {
   Widget build(BuildContext context) {
     return SignalBuilder(builder: (context) {
       return RouteShortcuts(
-        bindings: {AppShortcuts.save: _saveLinks},
+        bindings: {AppShortcut.save: _saveLinks},
         child: Scaffold(
           appBar: widget.hideAppBar
               ? null
@@ -138,7 +138,7 @@ class _CreateLinkPageState extends State<CreateLinkPage> {
                     IconButton(
                       key: const Key("create_link_save_button"),
                       icon: const Icon(Icons.save),
-                      tooltip: AppShortcuts.hint("Save", AppShortcuts.save),
+                      tooltip: AppShortcut.save.hint("Save"),
                       onPressed: _saveLinks,
                     ),
                   ],

@@ -152,7 +152,7 @@ class _TypeSelectorView extends StatelessWidget {
                 icon: Icons.link,
                 title: "Link",
                 subtitle: "Add a link or bookmark",
-                shortcut: AppShortcuts.newLink,
+                shortcut: AppShortcut.newLink,
                 onTap: () => onTypeSelected(FolderItemType.link),
               ),
               const SizedBox(height: 12),
@@ -195,7 +195,7 @@ class _TypeCard extends StatelessWidget {
   final String subtitle;
 
   /// Opens the same page without this dialog.
-  final SingleActivator? shortcut;
+  final AppShortcut? shortcut;
   final VoidCallback onTap;
 
   const _TypeCard({
@@ -259,7 +259,7 @@ class _TypeCard extends StatelessWidget {
             ),
             if (shortcut != null) ...[
               Text(
-                AppShortcuts.label(shortcut!),
+                shortcut!.keys.label,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),

@@ -57,7 +57,7 @@ class _CreateFolderPageState extends State<CreateFolderPage> {
     final theme = Theme.of(context);
 
     return RouteShortcuts(
-      bindings: {AppShortcuts.save: _isFormValid ? _saveFolder : null},
+      bindings: {AppShortcut.save: _isFormValid ? _saveFolder : null},
       child: Scaffold(
         appBar: widget.hideAppBar
             ? null
@@ -67,7 +67,7 @@ class _CreateFolderPageState extends State<CreateFolderPage> {
                   IconButton(
                     key: const Key("create_folder_save_button"),
                     icon: const Icon(Icons.save),
-                    tooltip: AppShortcuts.hint("Save", AppShortcuts.save),
+                    tooltip: AppShortcut.save.hint("Save"),
                     onPressed: _isFormValid ? _saveFolder : null,
                   ),
                 ],
@@ -101,7 +101,7 @@ class _CreateFolderPageState extends State<CreateFolderPage> {
                     ),
                     const Spacer(),
                     Tooltip(
-                      message: AppShortcuts.hint("Save", AppShortcuts.save),
+                      message: AppShortcut.save.hint("Save"),
                       child: FilledButton.icon(
                         key: const Key("create_folder_header_save_button"),
                         onPressed: _isFormValid ? _saveFolder : null,

@@ -121,8 +121,7 @@ class _GlobalSearchBarView extends StatelessWidget {
     return SearchBar(
       controller: controller.textController,
       focusNode: controller.focusNode,
-      hintText:
-          AppShortcuts.hint("Search across all items...", AppShortcuts.search),
+      hintText: AppShortcut.search.hint("Search across all items..."),
       leading: const Icon(Icons.search),
       // Looked up on use: pages register their handler after this is built.
       onSubmitted: (value) => controller.onSubmitted?.call(value),

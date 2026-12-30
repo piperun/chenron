@@ -14,7 +14,7 @@ void main() {
       tester.pumpWidget(MaterialApp(
         home: Scaffold(
           body: RouteShortcuts(
-            bindings: {AppShortcuts.save: canSave ? () => saved++ : null},
+            bindings: {AppShortcut.save: canSave ? () => saved++ : null},
             child: Column(
               children: [
                 const TextField(),
@@ -92,11 +92,11 @@ void main() {
     await pressShortcut(tester, LogicalKeyboardKey.keyS,
         modifier: LogicalKeyboardKey.metaLeft);
     expect(saved, 1);
-    expect(AppShortcuts.hint("Save", AppShortcuts.save), "Save (⌘S)");
+    expect(AppShortcut.save.hint("Save"), "Save (⌘S)");
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets("name the Ctrl key elsewhere", (tester) async {
-    expect(AppShortcuts.hint("Save", AppShortcuts.save), "Save (Ctrl+S)");
+    expect(AppShortcut.save.hint("Save"), "Save (Ctrl+S)");
   },
       variant: const TargetPlatformVariant(
           {TargetPlatform.linux, TargetPlatform.windows}));

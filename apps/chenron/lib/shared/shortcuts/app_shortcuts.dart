@@ -1,33 +1,76 @@
 import "package:flutter/foundation.dart";
 import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
+import "package:signals/signals_flutter.dart";
 
-/// The keyboard shortcuts of the app: Ctrl, or Cmd on Apple devices, and a
-/// letter.
-abstract final class AppShortcuts {
-  static SingleActivator get newLink => _command(LogicalKeyboardKey.keyN);
-  static SingleActivator get search => _command(LogicalKeyboardKey.keyK);
-  static SingleActivator get save => _command(LogicalKeyboardKey.keyS);
+/// The keys the user chose instead of the default ones. Change them with a
+/// `ShortcutStore`, which also remembers them.
+final Signal<Map<AppShortcut, SingleActivator>> chosenShortcutKeys = signal({});
 
-  static bool get _isApple =>
-      defaultTargetPlatform == TargetPlatform.macOS ||
-      defaultTargetPlatform == TargetPlatform.iOS;
+/// What the keyboard can do wherever the focus is on a page. By default with
+/// Ctrl, or Cmd on Apple devices, and a letter.
+enum AppShortcut {
+  newLink(LogicalKeyboardKey.keyN),
+  search(LogicalKeyboardKey.keyK),
+  save(LogicalKeyboardKey.keyS);
 
-  static SingleActivator _command(LogicalKeyboardKey key) => SingleActivator(
-        key,
-        control: !_isApple,
-        meta: _isApple,
+  final LogicalKeyboardKey _defaultKey;
+
+  const AppShortcut(this._defaultKey);
+
+  String get label => switch (this) {
+        newLink => "Add a link",
+        search => "Go to the search",
+        save => "Save",
+      };
+
+  SingleActivator get defaultKeys => SingleActivator(
+        _defaultKey,
+        control: !isApplePlatform,
+        meta: isApplePlatform,
         // Holding the keys must not save over and over.
         includeRepeats: false,
       );
 
-  /// "Ctrl+S"
-  static String label(SingleActivator shortcut) =>
-      "${_isApple ? "⌘" : "Ctrl+"}${shortcut.trigger.keyLabel}";
+  SingleActivator get keys => chosenShortcutKeys.value[this] ?? defaultKeys;
 
   /// "Save (Ctrl+S)", for tooltips.
-  static String hint(String action, SingleActivator shortcut) =>
-      "$action (${label(shortcut)})";
+  String hint(String action) => "$action (${keys.label})";
+}
+
+bool get isApplePlatform =>
+    defaultTargetPlatform == TargetPlatform.macOS ||
+    defaultTargetPlatform == TargetPlatform.iOS;
+
+extension ShortcutKeys on SingleActivator {
+  /// "Ctrl+Shift+S", or "⇧⌘S" on Apple devices.
+  String get label {
+    final key =
+        trigger == LogicalKeyboardKey.space ? "Space" : trigger.keyLabel;
+    if (isApplePlatform) {
+      return [
+        if (control) "⌃",
+        if (alt) "⌥",
+        if (shift) "⇧",
+        if (meta) "⌘",
+        key,
+      ].join();
+    }
+    return [
+      if (control) "Ctrl",
+      if (alt) "Alt",
+      if (shift) "Shift",
+      if (meta) "Meta",
+      key,
+    ].join("+");
+  }
+
+  bool isSameAs(SingleActivator other) =>
+      trigger == other.trigger &&
+      control == other.control &&
+      alt == other.alt &&
+      shift == other.shift &&
+      meta == other.meta;
 }
 
 /// Runs [bindings] while the page or dialog around it is on top, wherever the
@@ -37,7 +80,7 @@ abstract final class AppShortcuts {
 /// by a click next to a text field, and it comes before the cell editors and
 /// column filters of the tables, which claim every key.
 class RouteShortcuts extends StatefulWidget {
-  final Map<ShortcutActivator, VoidCallback?> bindings;
+  final Map<AppShortcut, VoidCallback?> bindings;
   final Widget child;
 
   const RouteShortcuts({
@@ -76,7 +119,7 @@ class _RouteShortcutsState extends State<RouteShortcuts> {
     for (final MapEntry(key: shortcut, value: action)
         in widget.bindings.entries) {
       if (action != null &&
-          shortcut.accepts(event, HardwareKeyboard.instance)) {
+          shortcut.keys.accepts(event, HardwareKeyboard.instance)) {
         action();
         return KeyEventResult.handled;
       }

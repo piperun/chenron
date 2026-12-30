@@ -5,6 +5,7 @@ import "dart:async";
 import "package:chenron/features/activity_log/activity_log_settings.dart";
 import "package:chenron/features/browser_extension/service/extension_access.dart";
 import "package:chenron/locator.dart";
+import "package:chenron/shared/shortcuts/shortcut_store.dart";
 import "package:chenron/services/archive_queue.dart";
 import "package:chenron/services/drift_metadata_persistence.dart";
 import "package:basedir/directory.dart";
@@ -88,6 +89,8 @@ class MainSetup {
       initializeThemeRegistry();
       loggerGlobal.info("MainSetup", "Theme registry initialized.");
 
+      await _restoreShortcuts();
+
       _setupDone = true;
       loggerGlobal.info("MainSetup",
           "Core initialization complete. Deferred tasks pending.");
@@ -125,6 +128,15 @@ class MainSetup {
     _processArchiveQueue();
 
     loggerGlobal.info("MainSetup", "Deferred tasks complete.");
+  }
+
+  /// Falls back to the default keys.
+  static Future<void> _restoreShortcuts() async {
+    try {
+      await const ShortcutStore().restore();
+    } catch (e, s) {
+      loggerGlobal.warning("MainSetup", "Shortcuts not restored: $e", e, s);
+    }
   }
 
   static Future<void> _restoreExtensionAccess() async {

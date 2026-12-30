@@ -15,6 +15,7 @@ enum SettingsCategory {
   archive,
   importExport,
   browserExtension,
+  shortcuts,
   tags,
   // Sub-categories of appearance
   theme,
@@ -35,6 +36,7 @@ enum SettingsCategory {
         archive => "Archive",
         importExport => "Import & Export",
         browserExtension => "Browser Extension",
+        shortcuts => "Shortcuts",
         tags => "Tags",
       };
 
@@ -49,6 +51,7 @@ enum SettingsCategory {
         archive => Icons.archive_outlined,
         importExport => Icons.import_export,
         browserExtension => Icons.extension_outlined,
+        shortcuts => Icons.keyboard_outlined,
         tags => Icons.sell_outlined,
       };
 
@@ -63,6 +66,7 @@ enum SettingsCategory {
         archive => Icons.archive,
         importExport => Icons.import_export,
         browserExtension => Icons.extension,
+        shortcuts => Icons.keyboard,
         tags => Icons.sell,
       };
 
