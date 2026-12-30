@@ -1,7 +1,7 @@
 import "package:chenron/components/TextBase/editable_code_field.dart";
 import "package:chenron/features/create/link/models/validation_result.dart";
 import "package:chenron/features/create/link/widgets/validation_error_panel.dart";
-import "package:chenron/shared/labeled_text_field/labeled_text_field.dart";
+import "package:chenron/shared/suggestions/suggestion_field.dart";
 import "package:flutter/material.dart";
 
 class SingleInput extends StatelessWidget {
@@ -10,13 +10,37 @@ class SingleInput extends StatelessWidget {
   final String? errorText;
   final String? keyPrefix;
 
+  /// Offered while typing inline tags.
+  final List<SuggestionOption<String>> tagOptions;
+  final bool autofocus;
+
   const SingleInput({
     super.key,
     required this.controller,
     required this.onAdd,
     this.errorText,
     this.keyPrefix,
+    this.tagOptions = const [],
+    this.autofocus = false,
   });
+
+  /// The inline tag at the caret: anything after ` #`, or a word in the list
+  /// after `|`. The formats are those of UrlParserService.
+  static TextRange? _inlineTag(TextEditingValue value) {
+    if (!value.selection.isValid) return null;
+    final before = value.text.substring(0, value.selection.end);
+    final typed = (RegExp(r"\s#(\w*)$").firstMatch(before) ??
+            RegExp(r"\|.*?(\w+)$").firstMatch(before))
+        ?.group(1);
+    if (typed == null) return null;
+    final rest = RegExp(r"^\w*").stringMatch(
+      value.text.substring(value.selection.end),
+    )!;
+    return TextRange(
+      start: before.length - typed.length,
+      end: before.length + rest.length,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,13 +48,27 @@ class SingleInput extends StatelessWidget {
       key: const ValueKey("single"),
       children: [
         Expanded(
-          child: LabeledTextField(
+          child: SuggestionField<String>(
+            key: keyPrefix != null
+                ? Key("${keyPrefix}_single_url_field")
+                : null,
+            controller: controller,
+            autofocus: autofocus,
+            options: tagOptions,
+            tokenFinder: _inlineTag,
+            openOnEmptyToken: true,
+            completionSuffix: " ",
+            // The tag is part of the line now; Enter adds it with the link.
+            onSelected: (_) {},
+            onSubmitted: (_) => onAdd(),
+            decoration: InputDecoration(
               labelText: "URL",
               hintText: "https://example.com | tag1, tag2",
-              controller: controller,
-              onSubmitted: (_) => onAdd(),
+              border: const OutlineInputBorder(),
+              prefixIcon: const Icon(Icons.link),
               errorText: errorText,
-              icon: const Icon(Icons.link)),
+            ),
+          ),
         ),
         const SizedBox(width: 12),
         FilledButton.icon(

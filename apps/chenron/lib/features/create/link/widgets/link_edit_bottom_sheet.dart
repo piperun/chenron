@@ -3,8 +3,9 @@ import "package:flutter/material.dart";
 import "package:chenron/features/create/link/models/link_entry.dart";
 import "package:chenron/shared/bottom_sheet/bottom_sheet_scaffold.dart";
 import "package:chenron/shared/bottom_sheet/sheet_action_bar.dart";
+import "package:chenron/shared/suggestions/filing_context.dart";
+import "package:chenron/shared/suggestions/tag_input.dart";
 import "package:chenron/shared/ui/folder_picker.dart";
-import "package:chenron/utils/validation/tag_validator.dart";
 
 class LinkEditBottomSheet extends StatefulWidget {
   final LinkEntry entry;
@@ -26,17 +27,15 @@ class LinkEditBottomSheet extends StatefulWidget {
 
 class _LinkEditBottomSheetState extends State<LinkEditBottomSheet> {
   late TextEditingController _urlController;
-  late TextEditingController _tagsController;
   late bool _isArchived;
-  late List<String> _tags;
+  late Set<String> _tags;
   late List<Folder> _currentFolders;
 
   @override
   void initState() {
     super.initState();
     _urlController = TextEditingController(text: widget.entry.url);
-    _tags = List.from(widget.entry.tags);
-    _tagsController = TextEditingController();
+    _tags = widget.entry.tags.toSet();
     _isArchived = widget.entry.isArchived;
     _currentFolders = List.from(widget.currentFolders);
   }
@@ -44,51 +43,7 @@ class _LinkEditBottomSheetState extends State<LinkEditBottomSheet> {
   @override
   void dispose() {
     _urlController.dispose();
-    _tagsController.dispose();
     super.dispose();
-  }
-
-  void _addTag() {
-    final parts = _tagsController.text
-        .split(",")
-        .map((s) => s.trim().toLowerCase())
-        .where((s) => s.isNotEmpty)
-        .toList();
-
-    if (parts.isEmpty) return;
-
-    for (final tag in parts) {
-      final validationError = TagValidator.validateTag(tag);
-      if (validationError != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(validationError),
-            duration: const Duration(seconds: 2),
-          ),
-        );
-        return;
-      }
-      if (_tags.contains(tag)) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Tag '$tag' already exists"),
-            duration: const Duration(seconds: 2),
-          ),
-        );
-        return;
-      }
-    }
-
-    setState(() {
-      _tags.addAll(parts);
-      _tagsController.clear();
-    });
-  }
-
-  void _removeTag(String tag) {
-    setState(() {
-      _tags.remove(tag);
-    });
   }
 
   void _handleSave() {
@@ -106,13 +61,18 @@ class _LinkEditBottomSheetState extends State<LinkEditBottomSheet> {
 
     final updatedEntry = widget.entry.copyWith(
       url: url,
-      tags: _tags,
+      tags: _tags.toList(),
       isArchived: _isArchived,
       folderIds: _currentFolders.map((f) => f.id).toList(),
     );
 
     widget.onSave(updatedEntry, _currentFolders);
   }
+
+  FilingContext get _filing => FilingContext.of(
+        urls: [widget.entry.url],
+        folderIds: _currentFolders.map((f) => f.id),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -135,15 +95,18 @@ class _LinkEditBottomSheetState extends State<LinkEditBottomSheet> {
           children: [
             _UrlField(controller: _urlController),
             const SizedBox(height: 20),
-            _TagsSection(
+            const _SectionTitle("Tags"),
+            const SizedBox(height: 8),
+            TagInput(
               tags: _tags,
-              controller: _tagsController,
-              onAddTag: _addTag,
-              onRemoveTag: _removeTag,
+              filing: _filing,
+              onTagAdded: (tag) => setState(() => _tags.add(tag)),
+              onTagRemoved: (tag) => setState(() => _tags.remove(tag)),
             ),
             const SizedBox(height: 20),
             FolderPicker(
               initialFolders: _currentFolders,
+              filing: _filing,
               onFoldersSelected: (folders) {
                 setState(() => _currentFolders = folders);
               },
@@ -173,6 +136,20 @@ class _LinkEditBottomSheetState extends State<LinkEditBottomSheet> {
   }
 }
 
+class _SectionTitle extends StatelessWidget {
+  final String text;
+
+  const _SectionTitle(this.text);
+
+  @override
+  Widget build(BuildContext context) => Text(
+        text,
+        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+      );
+}
+
 class _UrlField extends StatelessWidget {
   final TextEditingController controller;
 
@@ -180,16 +157,10 @@ class _UrlField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          "URL",
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        const _SectionTitle("URL"),
         const SizedBox(height: 8),
         TextField(
           controller: controller,
@@ -200,82 +171,6 @@ class _UrlField extends StatelessWidget {
           ),
           keyboardType: TextInputType.url,
         ),
-      ],
-    );
-  }
-}
-
-class _TagsSection extends StatelessWidget {
-  final List<String> tags;
-  final TextEditingController controller;
-  final VoidCallback onAddTag;
-  final ValueChanged<String> onRemoveTag;
-
-  const _TagsSection({
-    required this.tags,
-    required this.controller,
-    required this.onAddTag,
-    required this.onRemoveTag,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          "Tags",
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: TextField(
-                controller: controller,
-                decoration: const InputDecoration(
-                  hintText: "tag1, tag2, tag3",
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.tag),
-                ),
-                onSubmitted: (_) => onAddTag(),
-              ),
-            ),
-            const SizedBox(width: 8),
-            FilledButton.icon(
-              onPressed: onAddTag,
-              icon: const Icon(Icons.add, size: 18),
-              label: const Text("Add"),
-            ),
-          ],
-        ),
-        if (tags.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: tags.map((tag) {
-              return InputChip(
-                label: Text("#$tag"),
-                onDeleted: () => onRemoveTag(tag),
-                deleteIconColor: theme.colorScheme.error,
-                backgroundColor: theme.colorScheme.secondaryContainer,
-                labelStyle: TextStyle(
-                  color: theme.colorScheme.onSecondaryContainer,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                  side: BorderSide(
-                    color: theme.colorScheme.secondary.withValues(alpha: 0.5),
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-        ],
       ],
     );
   }

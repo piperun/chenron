@@ -1,6 +1,9 @@
 import "package:chenron/features/create/link/widgets/link_inputs.dart";
 import "package:chenron/features/create/link/widgets/link_mode_switcher.dart";
 import "package:chenron/shared/section_card/section_card.dart";
+import "package:chenron/shared/suggestions/filing_context.dart";
+import "package:chenron/shared/suggestions/tag_input.dart";
+import "package:database/features.dart";
 import "package:flutter/material.dart";
 import "package:chenron/features/create/link/notifiers/create_link_notifier.dart";
 import "package:chenron/components/TextBase/editable_code_field.dart";
@@ -10,11 +13,17 @@ import "package:chenron/features/create/link/services/bulk_validator_service.dar
 class LinkInputSection extends StatefulWidget {
   final InputMode mode;
   final ValueChanged<InputMode> onModeChanged;
-  final ValueChanged<String> onAddSingle;
+
+  /// Returns whether the link was added; if not, the text is kept so it can
+  /// be corrected.
+  final bool Function(String) onAddSingle;
   final void Function(String, BulkValidationResult) onAddBulk;
   final String? singleInputError;
   final VoidCallback? onErrorDismissed;
   final String? keyPrefix;
+
+  /// Folders the links will go into, for ranking the suggested tags.
+  final Set<String>? folderIds;
 
   const LinkInputSection({
     super.key,
@@ -25,6 +34,7 @@ class LinkInputSection extends StatefulWidget {
     this.singleInputError,
     this.onErrorDismissed,
     this.keyPrefix,
+    this.folderIds,
   });
 
   @override
@@ -58,8 +68,7 @@ class _LinkInputSectionState extends State<LinkInputSection> {
   void _handleAdd() {
     if (widget.mode == InputMode.single) {
       final text = _singleController.text.trim();
-      if (text.isNotEmpty) {
-        widget.onAddSingle(text);
+      if (text.isNotEmpty && widget.onAddSingle(text)) {
         _singleController.clear();
       }
     } else {
@@ -125,6 +134,41 @@ class _LinkInputSectionState extends State<LinkInputSection> {
     }
   }
 
+  /// What to rank inline tags for. Null until the URL is complete, i.e. until
+  /// something follows it.
+  FilingContext? _filingFor(String line) {
+    final folderIds = widget.folderIds;
+    final text = line.trimLeft();
+    final urlEnd = text.indexOf(RegExp(r"[\s|]"));
+    if (folderIds == null || urlEnd == -1) return null;
+    return FilingContext.of(
+      urls: [text.substring(0, urlEnd)],
+      folderIds: folderIds,
+    );
+  }
+
+  Widget _buildSingleInput() {
+    return ValueListenableBuilder(
+      key: const ValueKey("single_input"),
+      valueListenable: _singleController,
+      builder: (context, value, _) => SuggestionLoader<TagSuggestion>(
+        filing: _filingFor(value.text),
+        load: (db, filing) => db.getTagSuggestions(
+          sites: filing.sites,
+          folderIds: filing.folderIds,
+        ),
+        builder: (context, suggestions) => SingleInput(
+          keyPrefix: widget.keyPrefix,
+          controller: _singleController,
+          onAdd: _handleAdd,
+          errorText: widget.singleInputError,
+          tagOptions: tagOptions(suggestions),
+          autofocus: true,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return CardSection(
@@ -142,13 +186,7 @@ class _LinkInputSectionState extends State<LinkInputSection> {
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 200),
           child: widget.mode == InputMode.single
-              ? SingleInput(
-                  key: const ValueKey("single_input"),
-                  keyPrefix: widget.keyPrefix,
-                  controller: _singleController,
-                  onAdd: _handleAdd,
-                  errorText: widget.singleInputError,
-                )
+              ? _buildSingleInput()
               : BulkInput(
                   fieldKey: _bulkFieldKey,
                   validationResult: _bulkValidationResult,
