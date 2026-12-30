@@ -25,19 +25,14 @@ class UrlParserService {
       }
     }
 
-    // Check for hashtag format
-    final hashtagPattern = RegExp(r"#\w+");
-    if (hashtagPattern.hasMatch(trimmed)) {
-      final matches = hashtagPattern.allMatches(trimmed);
-      final tags = matches.map((m) => m.group(0)!.substring(1).toLowerCase()).toList();
-      
-      // Extract URL (everything before first hashtag or entire string)
-      final firstHashIndex = trimmed.indexOf("#");
-      final url = trimmed.substring(0, firstHashIndex).trim();
-      
-      if (url.isNotEmpty) {
-        return ParsedUrl(url: url, tags: tags);
-      }
+    // Check for hashtag format. A tag is set off by a space; a # inside the
+    // URL is its fragment (https://example.com/page#section).
+    final matches = RegExp(r"\s#(\w+)").allMatches(trimmed).toList();
+    if (matches.isNotEmpty) {
+      return ParsedUrl(
+        url: trimmed.substring(0, matches.first.start).trim(),
+        tags: matches.map((m) => m.group(1)!.toLowerCase()).toList(),
+      );
     }
 
     // No tags found, just return URL

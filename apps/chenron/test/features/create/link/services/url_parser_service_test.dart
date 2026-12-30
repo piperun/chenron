@@ -44,6 +44,18 @@ void main() {
       expect(result.tags, equals(["cool", "stuff"]));
     });
 
+    test("keeps the fragment of a URL", () {
+      final plain = UrlParserService.parseSingleLine(
+          "https://en.wikipedia.org/wiki/Dart#History")!;
+      expect(plain.url, "https://en.wikipedia.org/wiki/Dart#History");
+      expect(plain.tags, isEmpty);
+
+      final tagged = UrlParserService.parseSingleLine(
+          "https://en.wikipedia.org/wiki/Dart#History #dart #lang")!;
+      expect(tagged.url, "https://en.wikipedia.org/wiki/Dart#History");
+      expect(tagged.tags, ["dart", "lang"]);
+    });
+
     test("lowercases hashtag tags", () {
       final result = UrlParserService.parseSingleLine(
           "https://example.com #CamelCase #UPPER");
