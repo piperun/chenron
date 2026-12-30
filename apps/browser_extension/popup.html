@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Save to Chenron</title>
+    <link rel="stylesheet" href="popup.css" />
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1 id="page-title">Save to Chenron</h1>
+      <p id="page-url"></p>
+    </header>
+
+    <p id="message" role="status" hidden></p>
+    <button id="retry" type="button" hidden>Try again</button>
+
+    <form id="connect" hidden>
+      <label for="code">Connection code</label>
+      <input id="code" autocomplete="off" spellcheck="false" required />
+      <p class="hint">
+        In Chenron, open Settings → Browser Extension, turn it on and copy the
+        code.
+      </p>
+      <button type="submit" class="primary">Connect</button>
+    </form>
+
+    <form id="save" hidden>
+      <p id="saved-as" class="notice" hidden></p>
+      <section id="tags">
+        <label for="tag-input">Tags</label>
+        <input
+          id="tag-input"
+          placeholder="Find or add, separated by commas"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <div class="chips"></div>
+      </section>
+      <section id="folders">
+        <label for="folder-input">Folders</label>
+        <input
+          id="folder-input"
+          placeholder="Find"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <div class="chips"></div>
+        <p id="default-folder" class="hint" hidden></p>
+      </section>
+      <button id="submit" type="submit" class="primary">Save</button>
+    </form>
+  </body>
+</html>
