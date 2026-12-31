@@ -1,12 +1,14 @@
 import "dart:async";
 
 import "package:chenron/features/browser_extension/service/extension_access.dart";
-import "package:chenron/features/settings/ui/shared/settings_section_header.dart";
+import "package:chenron/features/settings/ui/shared/settings_section.dart";
+import "package:chenron/features/settings/ui/shared/switch_row.dart";
 import "package:chenron/locator.dart";
 import "package:chenron/shared/dialogs/confirm_dialog.dart";
 import "package:chenron/utils/safe_async.dart";
 import "package:material_ui/material_ui.dart";
 import "package:flutter/services.dart";
+import "package:page_layout/page_layout.dart";
 import "package:signals/signals_flutter.dart";
 import "package:vibe/vibe.dart";
 
@@ -64,23 +66,17 @@ class _BrowserExtensionSettingsState extends State<BrowserExtensionSettings> {
       final code = state.code;
       final error = state.error;
 
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
+      return SettingsSection(
+        title: "Save from your browser",
+        description:
+            "Save the page you are on, with tags and folders suggested "
+            "for its site. Chenron has to be running.",
         children: [
-          const SettingsSectionHeader(
-            title: "Save from your browser",
-            description:
-                "Save the page you are on, with tags and folders suggested "
-                "for its site. Chenron has to be running.",
-          ),
-          SwitchListTile(
+          SwitchRow(
             key: const Key("browser_extension_switch"),
-            title: const Text("Allow the browser extension"),
-            subtitle: const Text(
-              "Only from this computer, and only with the code. Applies right "
-              "away.",
-            ),
+            label: "Allow the browser extension",
+            detail: "Only from this computer, and only with the code. Applies "
+                "right away.",
             value: state.isEnabled,
             onChanged: _isBusy
                 ? null
@@ -121,35 +117,27 @@ class _ConnectionCode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            "To connect a browser, copy this code, click Chenron in the "
-            "browser's toolbar and paste it there.",
+    return FormRow(
+      label: "Connection code",
+      detail: const Text(
+        "To connect a browser, copy this code, click Chenron in the browser's "
+        "toolbar and paste it there.",
+      ),
+      place: FormRowPlace.below,
+      control: ValueLine(
+        value: SelectableText(
+          code,
+          key: const Key("browser_extension_code"),
+          style: const TextStyle(fontFamily: "monospace"),
+        ),
+        actions: [
+          MinorButton(
+            key: const Key("browser_extension_copy"),
+            label: "Copy code",
+            icon: Icons.copy,
+            onPressed: onCopy,
           ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 12,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              SelectableText(
-                code,
-                key: const Key("browser_extension_code"),
-                style: const TextStyle(fontFamily: "monospace"),
-              ),
-              MinorButton(
-                key: const Key("browser_extension_copy"),
-                label: "Copy code",
-                icon: Icons.copy,
-                onPressed: onCopy,
-              ),
-              MinorButton(label: "New code", onPressed: onRenew),
-            ],
-          ),
+          MinorButton(label: "New code", onPressed: onRenew),
         ],
       ),
     );
@@ -166,15 +154,16 @@ class _ConnectionError extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.error;
     return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          Icon(Icons.error_outline, color: color),
-          const SizedBox(width: 12),
-          Expanded(child: Text(message, style: TextStyle(color: color))),
-          const SizedBox(width: 12),
-          MinorButton(label: "Try again", onPressed: onRetry),
-        ],
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: ValueLine(
+        value: Row(
+          children: [
+            Icon(Icons.error_outline, color: color),
+            const SizedBox(width: 12),
+            Expanded(child: Text(message, style: TextStyle(color: color))),
+          ],
+        ),
+        actions: [MinorButton(label: "Try again", onPressed: onRetry)],
       ),
     );
   }

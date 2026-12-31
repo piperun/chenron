@@ -833,6 +833,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.2.0"
+  page_layout:
+    dependency: transitive
+    description:
+      path: "packages/page_layout"
+      ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
+      resolved-ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
+      url: "https://codeberg.org/0xdev/dashpub"
+    source: git
+    version: "0.2.0"
   path:
     dependency: transitive
     description:

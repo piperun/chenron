@@ -1,4 +1,5 @@
 import "package:material_ui/material_ui.dart";
+import "package:page_layout/page_layout.dart";
 import "package:signals/signals_flutter.dart";
 import "package:vibe/vibe.dart";
 
@@ -6,7 +7,7 @@ import "package:chenron/features/settings/coordinator/settings_coordinator.dart"
 import "package:chenron/features/settings/service/data_settings_service.dart";
 import "package:chenron/features/settings/ui/shared/path_mode_selector.dart";
 import "package:chenron/features/settings/ui/shared/restart_dialog.dart";
-import "package:chenron/features/settings/ui/shared/settings_section_header.dart";
+import "package:chenron/features/settings/ui/shared/settings_section.dart";
 import "package:chenron/locator.dart";
 
 /// Where the application database lives on disk. Changing it requires a
@@ -48,14 +49,10 @@ class _DatabaseSettingsPanelState extends State<DatabaseSettingsPanel> {
       final currentPath = _databaseNotifier.current.value;
       final hasPathChanged = _databaseNotifier.isDirty;
 
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
+      return SettingsSection(
+        title: "Database Location",
+        description: "Where the application database is stored.",
         children: [
-          const SettingsSectionHeader(
-            title: "Database Location",
-            description: "Where the application database is stored.",
-          ),
           PathModeSelector(
             currentPath: currentPath,
             options: [
@@ -71,14 +68,15 @@ class _DatabaseSettingsPanelState extends State<DatabaseSettingsPanel> {
             fieldLabel: "Database Path",
             onPathChanged: _databaseNotifier.update,
           ),
-          if (hasPathChanged) ...[
-            const SizedBox(height: 16),
-            MinorButton(
-              label: "Apply & Restart",
-              icon: Icons.restart_alt,
-              onPressed: _handleApplyRestart,
+          if (hasPathChanged)
+            FormRow(
+              label: "The new location is used after a restart",
+              control: MinorButton(
+                label: "Apply & Restart",
+                icon: Icons.restart_alt,
+                onPressed: _handleApplyRestart,
+              ),
             ),
-          ],
         ],
       );
     });

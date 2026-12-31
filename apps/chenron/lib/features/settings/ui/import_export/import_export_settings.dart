@@ -2,13 +2,14 @@ import "dart:io";
 
 import "package:file_picker/file_picker.dart";
 import "package:material_ui/material_ui.dart";
+import "package:page_layout/page_layout.dart";
 import "package:vibe/vibe.dart";
 
 import "package:chenron/features/settings/service/bookmark_export_service.dart";
 import "package:chenron/features/settings/service/bookmark_import_service.dart";
 import "package:chenron/features/settings/service/data_settings_service.dart";
 import "package:chenron/features/settings/ui/shared/restart_dialog.dart";
-import "package:chenron/features/settings/ui/shared/settings_section_header.dart";
+import "package:chenron/features/settings/ui/shared/settings_section.dart";
 import "package:chenron/locator.dart";
 import "package:chenron/shared/dialogs/confirm_dialog.dart";
 import "package:chenron/shared/errors/error_snack_bar.dart";
@@ -135,52 +136,56 @@ class _ImportExportSettingsPanelState extends State<ImportExportSettingsPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
+    return SettingsSection(
+      title: "Your data",
       children: [
-        Text("Import & Export", style: theme.textTheme.titleMedium),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: [
-            MinorButton(
-              label: "Export Database",
-              icon: Icons.upload_outlined,
-              onPressed: _handleExport,
-            ),
-            MinorButton(
-              label: "Import Database",
-              icon: Icons.download_outlined,
-              onPressed: _handleImport,
-            ),
-          ],
+        FormRow(
+          label: "Database",
+          detail: const Text(
+            "Your links, folders and tags, without the settings. Importing "
+            "replaces them.",
+          ),
+          control: _ExportImportButtons(
+            onExport: _handleExport,
+            onImport: _handleImport,
+          ),
         ),
-        const Divider(height: 32),
-        const SettingsSectionHeader(
-          title: "Bookmarks",
-          description: "Export or import bookmarks in standard HTML format, "
-              "compatible with all major browsers.",
-          gapAfter: 12,
+        FormRow(
+          label: "Bookmarks",
+          detail: const Text(
+            "Standard HTML format, compatible with all major browsers.",
+          ),
+          control: _ExportImportButtons(
+            onExport: _handleExportBookmarks,
+            onImport: _handleImportBookmarks,
+          ),
         ),
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: [
-            MinorButton(
-              label: "Export Bookmarks",
-              icon: Icons.upload_outlined,
-              onPressed: _handleExportBookmarks,
-            ),
-            MinorButton(
-              label: "Import Bookmarks",
-              icon: Icons.download_outlined,
-              onPressed: _handleImportBookmarks,
-            ),
-          ],
+      ],
+    );
+  }
+}
+
+class _ExportImportButtons extends StatelessWidget {
+  final VoidCallback onExport;
+  final VoidCallback onImport;
+
+  const _ExportImportButtons({required this.onExport, required this.onImport});
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: [
+        MinorButton(
+          label: "Export",
+          icon: Icons.upload_outlined,
+          onPressed: onExport,
+        ),
+        MinorButton(
+          label: "Import",
+          icon: Icons.download_outlined,
+          onPressed: onImport,
         ),
       ],
     );

@@ -1,6 +1,6 @@
 import "dart:async";
 
-import "package:chenron/features/settings/ui/shared/settings_section_header.dart";
+import "package:chenron/features/settings/ui/shared/settings_section.dart";
 import "package:chenron/locator.dart";
 import "package:chenron/shared/color_picker/color_dot.dart";
 import "package:chenron/shared/dialogs/confirm_dialog.dart";
@@ -171,14 +171,10 @@ class _TagManagementSettingsState extends State<TagManagementSettings> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
+    return SettingsSection(
+      title: "All Tags",
+      description: "Manage your tags - rename, delete, or change colors.",
       children: [
-        const SettingsSectionHeader(
-          title: "All Tags",
-          description: "Manage your tags - rename, delete, or change colors.",
-        ),
         if (_isLoading)
           const Center(child: CircularProgressIndicator())
         else if (_tags.isEmpty)

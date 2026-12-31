@@ -72,6 +72,11 @@ dependencies:
       url: https://codeberg.org/0xdev/dashpub
       path: packages/mood_ui
       ref: 282cddc27ba0ed48ddcd14636a98c6938d1fc8a2
+  page_layout:
+    git:
+      url: https://codeberg.org/0xdev/dashpub
+      path: packages/page_layout
+      ref: 282cddc27ba0ed48ddcd14636a98c6938d1fc8a2
   path: ^1.9.0
   path_provider: ^2.1.4
   rxdart: ^0.28.0

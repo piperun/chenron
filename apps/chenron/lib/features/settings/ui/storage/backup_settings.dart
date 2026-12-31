@@ -3,10 +3,11 @@ import "package:chenron/base_dirs/schema.dart";
 import "package:chenron/features/settings/coordinator/settings_coordinator.dart";
 import "package:chenron/features/settings/state/backup_settings.dart";
 import "package:chenron/features/settings/ui/shared/path_mode_selector.dart";
-import "package:chenron/features/settings/ui/shared/settings_section_header.dart";
+import "package:chenron/features/settings/ui/shared/settings_section.dart";
 import "package:chenron/locator.dart";
 import "package:material_ui/material_ui.dart";
 import "package:flutter/services.dart";
+import "package:page_layout/page_layout.dart";
 import "package:signals/signals_flutter.dart";
 
 enum _IntervalUnit { hours, days }
@@ -126,172 +127,135 @@ class _BackupSettingsState extends State<BackupSettings> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SettingsSectionHeader(
+        SettingsSection(
           title: "Backup Schedule",
           description:
               "Automatically back up your database at regular intervals.",
-        ),
-        Row(
           children: [
-            Text("Frequency:", style: theme.textTheme.bodyMedium),
-            const SizedBox(width: 16),
-            SignalBuilder(builder: (context) {
-              final interval = _notifier.current.value.backupInterval;
-              return DropdownButton<String>(
-                value: _isCustomInterval ? _customSentinel : (interval ?? ""),
-                onChanged: (value) {
-                  if (value == _customSentinel) {
-                    setState(() => _isCustomInterval = true);
-                    _applyCustomInterval();
-                  } else {
-                    setState(() => _isCustomInterval = false);
-                    _notifier.update((s) => s.copyWith(
-                          backupInterval: value == "" ? null : value,
-                        ));
-                  }
-                },
-                items: [
-                  ..._presetOptions.map(
-                    (option) => DropdownMenuItem<String>(
-                      value: option.$2 ?? "",
-                      child: Text(option.$1),
-                    ),
-                  ),
-                  const DropdownMenuItem<String>(
-                    value: _customSentinel,
-                    child: Text("Custom"),
-                  ),
-                ],
-              );
-            }),
-          ],
-        ),
-        if (_isCustomInterval)
-          Padding(
-            padding: const EdgeInsets.only(top: 12.0),
-            child: Row(
-              children: [
-                const Text("Every "),
-                SizedBox(
-                  width: 64,
-                  child: TextField(
-                    controller: _customAmountController,
-                    keyboardType: TextInputType.number,
-                    textAlign: TextAlign.center,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                    ],
-                    decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
-                      isDense: true,
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 10,
+            FormRow(
+              label: "Frequency",
+              control: SignalBuilder(builder: (context) {
+                final interval = _notifier.current.value.backupInterval;
+                return DropdownButton<String>(
+                  value: _isCustomInterval ? _customSentinel : (interval ?? ""),
+                  onChanged: (value) {
+                    if (value == _customSentinel) {
+                      setState(() => _isCustomInterval = true);
+                      _applyCustomInterval();
+                    } else {
+                      setState(() => _isCustomInterval = false);
+                      _notifier.update((s) => s.copyWith(
+                            backupInterval: value == "" ? null : value,
+                          ));
+                    }
+                  },
+                  items: [
+                    ..._presetOptions.map(
+                      (option) => DropdownMenuItem<String>(
+                        value: option.$2 ?? "",
+                        child: Text(option.$1),
                       ),
                     ),
-                    onChanged: (_) => _applyCustomInterval(),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                DropdownButton<_IntervalUnit>(
-                  value: _customUnit,
-                  onChanged: (value) {
-                    if (value == null) return;
-                    setState(() => _customUnit = value);
-                    _applyCustomInterval();
-                  },
-                  items: const [
-                    DropdownMenuItem(
-                      value: _IntervalUnit.hours,
-                      child: Text("hours"),
+                    const DropdownMenuItem<String>(
+                      value: _customSentinel,
+                      child: Text("Custom"),
                     ),
-                    DropdownMenuItem(
-                      value: _IntervalUnit.days,
-                      child: Text("days"),
+                  ],
+                );
+              }),
+            ),
+            if (_isCustomInterval)
+              FormRow(
+                label: "Every",
+                control: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: 64,
+                      child: TextField(
+                        controller: _customAmountController,
+                        keyboardType: TextInputType.number,
+                        textAlign: TextAlign.center,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                        decoration: const InputDecoration(
+                          border: OutlineInputBorder(),
+                          isDense: true,
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 10,
+                          ),
+                        ),
+                        onChanged: (_) => _applyCustomInterval(),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    DropdownButton<_IntervalUnit>(
+                      value: _customUnit,
+                      onChanged: (value) {
+                        if (value == null) return;
+                        setState(() => _customUnit = value);
+                        _applyCustomInterval();
+                      },
+                      items: const [
+                        DropdownMenuItem(
+                          value: _IntervalUnit.hours,
+                          child: Text("hours"),
+                        ),
+                        DropdownMenuItem(
+                          value: _IntervalUnit.days,
+                          child: Text("days"),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
-            ),
-          ),
-        const Divider(height: 32),
-        const SettingsSectionHeader(
+              ),
+          ],
+        ),
+        SettingsSection(
           title: "Backup Location",
           description: "Where database backups are stored.",
-        ),
-        PathModeSelector(
-          currentPath: _notifier.current.peek().backupPath,
-          options: [
-            PathModeOption(
-              label: "Default",
-              resolveSubtitle: _getDefaultBackupPath,
+          children: [
+            PathModeSelector(
+              currentPath: _notifier.current.peek().backupPath,
+              options: [
+                PathModeOption(
+                  label: "Default",
+                  resolveSubtitle: _getDefaultBackupPath,
+                ),
+                const PathModeOption(label: "Custom", isCustom: true),
+              ],
+              fieldLabel: "Backup Path",
+              onPathChanged: (value) =>
+                  _notifier.update((s) => s.copyWith(backupPath: value)),
             ),
-            const PathModeOption(label: "Custom", isCustom: true),
           ],
-          fieldLabel: "Backup Path",
-          onPathChanged: (value) =>
-              _notifier.update((s) => s.copyWith(backupPath: value)),
         ),
-        const Divider(height: 32),
-        Text("Backup Status", style: theme.textTheme.titleMedium),
-        const SizedBox(height: 12),
-        SignalBuilder(builder: (context) {
-          final snap = _notifier.current.value;
-          final lastBackup = _notifier.lastBackupTimestamp.value;
-          return Row(
-            children: [
-              Icon(Icons.history, size: 20, color: theme.colorScheme.primary),
-              const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    "Last Backup",
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.textTheme.bodySmall?.color
-                          ?.withValues(alpha: 0.7),
-                    ),
-                  ),
-                  Text(
-                    _formatTimestamp(lastBackup),
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
+        SettingsSection(
+          title: "Backup Status",
+          children: [
+            FormRow(
+              label: "Last backup",
+              control: SignalBuilder(
+                builder: (context) =>
+                    Text(_formatTimestamp(_notifier.lastBackupTimestamp.value)),
               ),
-              const SizedBox(width: 24),
-              Icon(Icons.schedule, size: 20, color: theme.colorScheme.primary),
-              const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    "Current Schedule",
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.textTheme.bodySmall?.color
-                          ?.withValues(alpha: 0.7),
-                    ),
-                  ),
-                  Text(
-                    _labelForCron(snap.backupInterval),
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
+            ),
+            FormRow(
+              label: "Current schedule",
+              control: SignalBuilder(
+                builder: (context) =>
+                    Text(_labelForCron(_notifier.current.value.backupInterval)),
               ),
-            ],
-          );
-        }),
+            ),
+          ],
+        ),
       ],
     );
   }

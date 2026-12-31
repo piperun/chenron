@@ -4,6 +4,7 @@ import "package:chenron/features/settings/state/theme_choice.dart";
 import "package:chenron/locator.dart";
 import "package:chenron/shared/theme/theme_corners.dart";
 import "package:material_ui/material_ui.dart";
+import "package:page_layout/page_layout.dart";
 import "package:signals/signals_flutter.dart";
 import "package:vibe/vibe.dart";
 
@@ -11,8 +12,6 @@ class AvailableThemeSelector extends SignalWidget {
   const AvailableThemeSelector({super.key});
 
   static const EdgeInsets _contentPadding = EdgeInsets.all(16.0);
-  static const EdgeInsets _dropdownPadding =
-      EdgeInsets.symmetric(vertical: 8.0);
 
   @override
   Widget build(BuildContext context) {
@@ -35,83 +34,73 @@ class AvailableThemeSelector extends SignalWidget {
 
     final theme = Theme.of(context);
 
-    return Padding(
-      padding: _dropdownPadding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FormRow(
+          label: "Sort the themes by",
+          control: SegmentedButton<ThemeSortMode>(
+            segments: const [
+              ButtonSegment(value: ThemeSortMode.name, label: Text("A-Z")),
+              ButtonSegment(
+                value: ThemeSortMode.colorCount,
+                label: Text("Colors"),
+              ),
+            ],
+            selected: {sortMode},
+            onSelectionChanged: (values) => notifier.setSortMode(values.first),
+          ),
+        ),
+        FormRow(
+          label: "Theme",
+          place: FormRowPlace.below,
+          control: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text("Sort by", style: theme.textTheme.bodySmall),
-              const SizedBox(width: 8),
-              SegmentedButton<ThemeSortMode>(
-                segments: const [
-                  ButtonSegment(
-                    value: ThemeSortMode.name,
-                    label: Text("A-Z"),
-                  ),
-                  ButtonSegment(
-                    value: ThemeSortMode.colorCount,
-                    label: Text("Colors"),
-                  ),
-                ],
-                selected: {sortMode},
-                onSelectionChanged: (values) {
-                  notifier.setSortMode(values.first);
-                },
-                showSelectedIcon: false,
-                style: ButtonStyle(
-                  visualDensity: VisualDensity.compact,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  textStyle: WidgetStatePropertyAll(
-                    theme.textTheme.labelSmall,
-                  ),
+              DropdownMenu<ThemeChoice>(
+                expandedInsets: EdgeInsets.zero,
+                initialSelection: selected,
+                menuHeight: 300,
+                enableFilter: true,
+                hintText: "Choose a theme",
+                textStyle: theme.textTheme.bodyLarge?.copyWith(
+                  color: theme.colorScheme.onSurface,
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          DropdownMenu<ThemeChoice>(
-            label: const Text("Select Theme"),
-            expandedInsets: EdgeInsets.zero,
-            initialSelection: selected,
-            menuHeight: 300,
-            enableFilter: true,
-            textStyle: theme.textTheme.bodyLarge?.copyWith(
-              color: theme.colorScheme.onSurface,
-            ),
-            dropdownMenuEntries: [
-              for (final choice in sorted)
-                DropdownMenuEntry<ThemeChoice>(
-                  value: choice,
-                  label: choice.name,
-                  leadingIcon: _ColorSwatches(colors: choice.swatches),
-                  trailingIcon: Text(
-                    choice.colorCount == 1
-                        ? "1 color"
-                        : "${choice.colorCount} colors",
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                dropdownMenuEntries: [
+                  for (final choice in sorted)
+                    DropdownMenuEntry<ThemeChoice>(
+                      value: choice,
+                      label: choice.name,
+                      leadingIcon: _ColorSwatches(colors: choice.swatches),
+                      trailingIcon: Text(
+                        choice.colorCount == 1
+                            ? "1 color"
+                            : "${choice.colorCount} colors",
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                     ),
+                ],
+                onSelected: (ThemeChoice? newValue) {
+                  loggerGlobal.info("AvailableThemeSelector",
+                      "DropdownMenu onSelected: ${newValue?.key}");
+                  notifier.select(newValue);
+                },
+              ),
+              if (selected != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: _ThemePreview(
+                    variants: notifier.getPreviewVariants(selected),
                   ),
                 ),
             ],
-            onSelected: (ThemeChoice? newValue) {
-              loggerGlobal.info("AvailableThemeSelector",
-                  "DropdownMenu onSelected: ${newValue?.key}");
-              notifier.select(newValue);
-            },
           ),
-          if (selected != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: _ThemePreview(
-                variants: notifier.getPreviewVariants(selected),
-              ),
-            ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

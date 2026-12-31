@@ -1,8 +1,11 @@
 import "package:chenron/features/settings/coordinator/settings_coordinator.dart";
 import "package:chenron/features/settings/state/display_settings.dart";
+import "package:chenron/features/settings/ui/shared/settings_section.dart";
+import "package:chenron/features/settings/ui/shared/switch_row.dart";
 import "package:chenron/locator.dart";
 import "package:chenron/shared/utils/time_formatter.dart";
 import "package:material_ui/material_ui.dart";
+import "package:page_layout/page_layout.dart";
 import "package:signals/signals_flutter.dart";
 
 class DisplaySettingsPanel extends SignalWidget {
@@ -10,125 +13,84 @@ class DisplaySettingsPanel extends SignalWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final notifier = locator.get<SettingsCoordinator>().display;
     final DisplaySettings snapshot = notifier.current.value;
+    final isRelative = snapshot.timeDisplayFormat == 0;
+    final example = isRelative
+        ? TimeFormatter.formatRelative(
+            DateTime.now().subtract(const Duration(hours: 2)))
+        : TimeFormatter.formatAbsolute(DateTime.now());
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text("Time Format", style: theme.textTheme.titleMedium),
-        const SizedBox(height: 8),
-        RadioGroup<int>(
-          groupValue: snapshot.timeDisplayFormat,
-          onChanged: (value) {
-            if (value != null) {
-              notifier.update((s) => s.copyWith(timeDisplayFormat: value));
-            }
-          },
-          child: Column(
-            children: [
-              RadioListTile<int>(
-                title: const Text("Relative (e.g., \"2h ago\", \"5d ago\")"),
-                subtitle: Text(
-                  "Example: ${TimeFormatter.formatRelative(DateTime.now().subtract(const Duration(hours: 2)))}",
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.textTheme.bodySmall?.color
-                        ?.withValues(alpha: 0.7),
-                  ),
-                ),
-                value: 0,
+        SettingsSection(
+          title: "Items",
+          children: [
+            FormRow(
+              label: "Time format",
+              detail: Text("Example: $example"),
+              control: SegmentedButton<int>(
+                segments: const [
+                  ButtonSegment<int>(value: 0, label: Text("Relative")),
+                  ButtonSegment<int>(value: 1, label: Text("Absolute")),
+                ],
+                selected: {snapshot.timeDisplayFormat},
+                onSelectionChanged: (chosen) => notifier
+                    .update((s) => s.copyWith(timeDisplayFormat: chosen.first)),
               ),
-              RadioListTile<int>(
-                title: const Text("Absolute (e.g., \"2025-01-01 14:30\")"),
-                subtitle: Text(
-                  "Example: ${TimeFormatter.formatAbsolute(DateTime.now())}",
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.textTheme.bodySmall?.color
-                        ?.withValues(alpha: 0.7),
-                  ),
-                ),
-                value: 1,
+              explanation: const Text(
+                "Hover over or click the info icon of an item to see the full "
+                "timestamp.",
               ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 24),
-        Text("Item Click Action", style: theme.textTheme.titleMedium),
-        const SizedBox(height: 8),
-        SegmentedButton<int>(
-          segments: const [
-            ButtonSegment<int>(
-              value: 0,
-              label: Text("Open Item"),
-              icon: Icon(Icons.open_in_new),
             ),
-            ButtonSegment<int>(
-              value: 1,
-              label: Text("Show Details"),
-              icon: Icon(Icons.info_outline),
+            FormRow(
+              label: "Clicking an item",
+              control: SegmentedButton<int>(
+                segments: const [
+                  ButtonSegment<int>(
+                    value: 0,
+                    label: Text("Open Item"),
+                    icon: Icon(Icons.open_in_new),
+                  ),
+                  ButtonSegment<int>(
+                    value: 1,
+                    label: Text("Show Details"),
+                    icon: Icon(Icons.info_outline),
+                  ),
+                ],
+                selected: {snapshot.itemClickAction},
+                onSelectionChanged: (chosen) => notifier
+                    .update((s) => s.copyWith(itemClickAction: chosen.first)),
+              ),
             ),
           ],
-          selected: {snapshot.itemClickAction},
-          onSelectionChanged: (Set<int> newSelection) {
-            notifier
-                .update((s) => s.copyWith(itemClickAction: newSelection.first));
-          },
         ),
-        const SizedBox(height: 8),
-        Text(
-          "Choose what happens when you click an item in the viewer.",
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.6),
-            fontStyle: FontStyle.italic,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          "You can hover over or click the info icon on any item to see the full timestamp.",
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.6),
-            fontStyle: FontStyle.italic,
-          ),
-        ),
-        const SizedBox(height: 24),
-        Text("Card Display", style: theme.textTheme.titleMedium),
-        const SizedBox(height: 8),
-        Text(
-          "Choose which elements to show on item cards.",
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.6),
-            fontStyle: FontStyle.italic,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Column(
+        SettingsSection(
+          title: "Card Display",
+          description: "Choose which elements to show on item cards.",
           children: [
-            SwitchListTile(
-              title: const Text("Show Images"),
-              subtitle: const Text("Display thumbnail images on cards"),
+            SwitchRow(
+              label: "Images",
               value: snapshot.showImages,
               onChanged: (value) =>
                   notifier.update((s) => s.copyWith(showImages: value)),
             ),
-            SwitchListTile(
-              title: const Text("Show Description"),
-              subtitle: const Text("Display description text on cards"),
+            SwitchRow(
+              label: "Description",
               value: snapshot.showDescription,
               onChanged: (value) =>
                   notifier.update((s) => s.copyWith(showDescription: value)),
             ),
-            SwitchListTile(
-              title: const Text("Show Tags"),
-              subtitle: const Text("Display tags on cards"),
+            SwitchRow(
+              label: "Tags",
               value: snapshot.showTags,
               onChanged: (value) =>
                   notifier.update((s) => s.copyWith(showTags: value)),
             ),
-            SwitchListTile(
-              title: const Text("Show Copy Button"),
-              subtitle: const Text("Display the copy button on cards"),
+            SwitchRow(
+              label: "Copy button",
               value: snapshot.showCopyLink,
               onChanged: (value) =>
                   notifier.update((s) => s.copyWith(showCopyLink: value)),

@@ -2,6 +2,7 @@ import "package:chenron/features/settings/coordinator/settings_coordinator.dart"
 import "package:chenron/features/settings/service/config_service.dart";
 import "package:chenron/features/settings/service/data_settings_service.dart";
 import "package:chenron/features/settings/ui/archive/archive_settings.dart";
+import "package:chenron/features/settings/ui/shared/switch_row.dart";
 import "package:chenron/features/theme/state/theme_notifier.dart";
 import "package:chenron/features/theme/state/theme_options_store.dart";
 import "package:chenron_mockups/chenron_mockups.dart";
@@ -57,8 +58,7 @@ void main() {
 
   Switch switchOf(WidgetTester tester, String service) =>
       tester.widget<Switch>(find.descendant(
-        of: find.widgetWithText(
-            SwitchListTile, "Archive to $service by Default"),
+        of: find.widgetWithText(SwitchRow, "Archive to $service by Default"),
         matching: find.byType(Switch),
       ));
 
@@ -86,5 +86,18 @@ void main() {
     expect(switchOf(tester, "archive.is").value, isFalse);
     expect(switchOf(tester, "archive.is").onChanged, isNull);
     expect(find.text("Not available yet."), findsOneWidget);
+  });
+
+  testWidgets("the key fields have names", (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpPanel(tester);
+
+    expect(
+      find.semantics.byPredicate((node) =>
+          node.flagsCollection.isTextField &&
+          node.label.contains("S3 Secret Key")),
+      findsOne,
+    );
+    semantics.dispose();
   });
 }

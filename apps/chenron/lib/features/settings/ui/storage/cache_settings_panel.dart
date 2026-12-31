@@ -2,15 +2,16 @@ import "dart:async";
 
 import "package:cache_manager/cache_manager.dart";
 import "package:material_ui/material_ui.dart";
+import "package:page_layout/page_layout.dart";
 import "package:path_provider/path_provider.dart";
 import "package:signals/signals_flutter.dart";
+import "package:vibe/vibe.dart";
 
 import "package:chenron/features/settings/coordinator/settings_coordinator.dart";
 import "package:chenron/features/settings/service/cache_service.dart";
 import "package:chenron/features/settings/state/storage_settings.dart";
 import "package:chenron/features/settings/ui/shared/path_mode_selector.dart";
-import "package:chenron/features/settings/ui/shared/settings_section_header.dart";
-import "package:chenron/features/settings/ui/shared/stats_action_row.dart";
+import "package:chenron/features/settings/ui/shared/settings_section.dart";
 import "package:chenron/locator.dart";
 import "package:chenron/shared/dialogs/confirm_dialog.dart";
 import "package:chenron/shared/errors/error_snack_bar.dart";
@@ -142,71 +143,107 @@ class _CacheSettingsPanelState extends State<CacheSettingsPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return SignalBuilder(builder: (context) {
       // Subscribe to the whole storage snapshot so cacheDirectory edits
       // trigger a rebuild of this panel.
       final StorageSettings snapshot = _storageNotifier.current.value;
 
       return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SettingsSectionHeader(
+          SettingsSection(
             title: "Cache Directory",
             description: "Location where cached images are stored.",
-          ),
-          PathModeSelector(
-            currentPath: snapshot.cacheDirectory,
-            options: [
-              PathModeOption(
-                label: "Default",
-                resolveSubtitle: _getDefaultCachePath,
-              ),
-              PathModeOption(
-                label: "App data",
-                resolveSubtitle: _getAppDataCachePath,
-                resolveValue: _getAppDataCachePath,
-              ),
-              const PathModeOption(
-                label: "Custom",
-                isCustom: true,
+            children: [
+              PathModeSelector(
+                currentPath: snapshot.cacheDirectory,
+                options: [
+                  PathModeOption(
+                    label: "Default",
+                    resolveSubtitle: _getDefaultCachePath,
+                  ),
+                  PathModeOption(
+                    label: "App data",
+                    resolveSubtitle: _getAppDataCachePath,
+                    resolveValue: _getAppDataCachePath,
+                  ),
+                  const PathModeOption(
+                    label: "Custom",
+                    isCustom: true,
+                  ),
+                ],
+                fieldLabel: "Cache Path",
+                onPathChanged: (value) => _storageNotifier
+                    .update((s) => s.copyWith(cacheDirectory: value)),
+                detectInitialMode: (path) async {
+                  final appDataPath = await _getAppDataCachePath();
+                  return path == appDataPath ? 1 : 2;
+                },
               ),
             ],
-            fieldLabel: "Cache Path",
-            onPathChanged: (value) => _storageNotifier
-                .update((s) => s.copyWith(cacheDirectory: value)),
-            detectInitialMode: (path) async {
-              final appDataPath = await _getAppDataCachePath();
-              return path == appDataPath ? 1 : 2;
-            },
           ),
-          const Divider(height: 32),
-          Text("Cache Management", style: theme.textTheme.titleMedium),
-          const SizedBox(height: 12),
-          StatsActionRow(
-            icon: Icons.image_outlined,
-            label: "Image Cache",
-            future: _imageCacheSizeFuture!,
-            formatValue: _formatBytes,
-            buttonLabel: "Clear Images",
-            onClear: () => unawaited(_confirmAndClearImages(context)),
-          ),
-          const SizedBox(height: 12),
-          // The metadata cache lives in the app database, not the cache
-          // directory above. Clearing forces a refetch on next view.
-          StatsActionRow(
-            icon: Icons.description_outlined,
-            label: "Metadata Cache",
-            future: _metadataCountFuture!,
-            formatValue: (count) =>
-                "$count ${count == 1 ? "entry" : "entries"}",
-            buttonLabel: "Clear Metadata",
-            onClear: () => unawaited(_confirmAndClearMetadata(context)),
+          SettingsSection(
+            title: "Cache Management",
+            children: [
+              _CacheRow(
+                label: "Image Cache",
+                size: _imageCacheSizeFuture!,
+                formatSize: _formatBytes,
+                buttonLabel: "Clear Images",
+                onClear: () => unawaited(_confirmAndClearImages(context)),
+              ),
+              // The metadata cache lives in the app database, not the cache
+              // directory above. Clearing forces a refetch on next view.
+              _CacheRow(
+                label: "Metadata Cache",
+                size: _metadataCountFuture!,
+                formatSize: (count) =>
+                    "$count ${count == 1 ? "entry" : "entries"}",
+                buttonLabel: "Clear Metadata",
+                onClear: () => unawaited(_confirmAndClearMetadata(context)),
+              ),
+            ],
           ),
         ],
       );
     });
+  }
+}
+
+/// How much a cache holds, with a button that empties it.
+class _CacheRow extends StatelessWidget {
+  final String label;
+  final Future<int> size;
+  final String Function(int size) formatSize;
+  final String buttonLabel;
+  final VoidCallback onClear;
+
+  const _CacheRow({
+    required this.label,
+    required this.size,
+    required this.formatSize,
+    required this.buttonLabel,
+    required this.onClear,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return FormRow(
+      label: label,
+      detail: FutureBuilder<int>(
+        future: size,
+        builder: (context, snapshot) {
+          final size = snapshot.data;
+          return Text(size == null ? "..." : formatSize(size));
+        },
+      ),
+      control: MinorButton(
+        label: buttonLabel,
+        icon: Icons.delete_outline,
+        destructive: true,
+        onPressed: onClear,
+      ),
+    );
   }
 }

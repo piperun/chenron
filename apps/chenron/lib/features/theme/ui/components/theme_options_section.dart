@@ -1,16 +1,19 @@
 import "dart:async";
 
 import "package:material_ui/material_ui.dart";
+import "package:page_layout/page_layout.dart";
 import "package:signals/signals_flutter.dart";
 import "package:vibe/vibe.dart";
 
 import "package:chenron/features/settings/coordinator/settings_coordinator.dart";
 import "package:chenron/features/settings/state/theme_settings.dart";
+import "package:chenron/features/settings/ui/shared/settings_section.dart";
+import "package:chenron/features/settings/ui/shared/switch_row.dart";
 import "package:chenron/features/theme/state/theme_utils.dart";
 import "package:chenron/locator.dart";
 
 /// Renders the active theme's declared [VibeTheme.settings] as a list
-/// of interactive tiles. Hides itself when the active theme exposes no
+/// of rows. Hides itself when the active theme exposes no
 /// options.
 class ThemeOptionsSection extends StatelessWidget {
   const ThemeOptionsSection({super.key});
@@ -30,18 +33,9 @@ class ThemeOptionsSection extends StatelessWidget {
         return const SizedBox.shrink();
       }
 
-      final TextTheme textTheme = Theme.of(context).textTheme;
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
+      return SettingsSection(
+        title: "${theme.name} options",
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: Text(
-              "${theme.name} options",
-              style: textTheme.titleSmall,
-            ),
-          ),
           for (final ThemeSetting<Object?> setting in theme.settings)
             switch (setting) {
               BoolThemeSetting() => _BoolSettingTile(
@@ -73,10 +67,9 @@ class _BoolSettingTile extends StatelessWidget {
     return SignalBuilder(builder: (BuildContext context) {
       final Map<String, Object?> opts = notifier.themeOptions.value;
       final bool value = opts[setting.key] as bool? ?? setting.defaultValue;
-      return SwitchListTile(
-        title: Text(setting.label),
-        subtitle:
-            setting.description == null ? null : Text(setting.description!),
+      return SwitchRow(
+        label: setting.label,
+        detail: setting.description,
         value: value,
         onChanged: (bool newValue) {
           unawaited(notifier.setOption(setting.key, newValue));
@@ -111,11 +104,10 @@ class _EnumSettingTile extends StatelessWidget {
         },
         orElse: () => setting.defaultValue,
       );
-      return ListTile(
-        title: Text(setting.label),
-        subtitle:
-            setting.description == null ? null : Text(setting.description!),
-        trailing: DropdownButton<Enum>(
+      return FormRow(
+        label: setting.label,
+        detail: setting.description == null ? null : Text(setting.description!),
+        control: DropdownButton<Enum>(
           value: selected,
           onChanged: (Enum? newValue) {
             if (newValue == null) return;

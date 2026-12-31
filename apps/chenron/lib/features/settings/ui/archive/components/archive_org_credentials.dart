@@ -1,8 +1,9 @@
 import "package:chenron/features/settings/coordinator/settings_coordinator.dart";
 import "package:chenron/features/settings/state/archive_settings.dart";
-import "package:chenron/features/settings/ui/credential_field.dart";
+import "package:chenron/features/settings/ui/shared/settings_section.dart";
 import "package:chenron/locator.dart";
 import "package:material_ui/material_ui.dart";
+import "package:page_layout/page_layout.dart";
 
 class ArchiveOrgCredentialsWidget extends StatefulWidget {
   const ArchiveOrgCredentialsWidget({super.key});
@@ -85,39 +86,57 @@ class _ArchiveOrgCredentialsWidgetState
   Widget build(BuildContext context) {
     const String serviceName = "archive.org";
 
-    return ExpansionTile(
-      title: const Text("$serviceName Configuration (S3 API)"),
-      maintainState: true,
+    return SettingsSection(
+      title: "$serviceName Keys",
+      description: "Needed to upload to $serviceName through its S3-compatible "
+          "API. Leave them blank if you don't archive there.",
       children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 8.0, left: 16.0, right: 16.0),
-          child: Text(
-            "$serviceName API Credentials",
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
-        ),
-        CredentialTextField(
-          controller: _accessKeyController,
+        _KeyRow(
           label: "S3 Access Key",
           hint: "Enter your $serviceName S3 access key",
+          controller: _accessKeyController,
         ),
-        CredentialTextField(
-          controller: _secretKeyController,
+        _KeyRow(
           label: "S3 Secret Key",
           hint: "Enter your $serviceName S3 secret key",
-          isPassword: true,
-        ),
-        Padding(
-          padding: const EdgeInsets.only(
-              top: 4.0, left: 16.0, right: 16.0, bottom: 16.0),
-          child: Text(
-            "These credentials are required to upload content to $serviceName via their S3-compatible API. Leave blank if not using default archive.org uploads.",
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontStyle: FontStyle.italic,
-                ),
-          ),
+          controller: _secretKeyController,
+          isSecret: true,
         ),
       ],
+    );
+  }
+}
+
+class _KeyRow extends StatelessWidget {
+  final String label;
+  final String hint;
+  final TextEditingController controller;
+  final bool isSecret;
+
+  const _KeyRow({
+    required this.label,
+    required this.hint,
+    required this.controller,
+    this.isSecret = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    // Names the field for screen readers.
+    return MergeSemantics(
+      child: FormRow(
+        label: label,
+        place: FormRowPlace.below,
+        control: TextField(
+          controller: controller,
+          obscureText: isSecret,
+          decoration: InputDecoration(
+            hintText: hint,
+            border: const OutlineInputBorder(),
+            filled: true,
+          ),
+        ),
+      ),
     );
   }
 }

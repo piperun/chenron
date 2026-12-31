@@ -11,8 +11,17 @@ import "package:chenron/features/settings/ui/tags/tag_management_settings.dart";
 import "package:chenron/features/theme/pages/theme_settings.dart";
 import "package:chenron/shared/shortcuts/app_shortcuts.dart";
 import "package:material_ui/material_ui.dart";
+import "package:page_layout/page_layout.dart";
 import "package:signals/signals_flutter.dart";
 import "package:vibe/vibe.dart";
+
+/// Keeps controls beside their labels for as long as both fit, also in narrow
+/// windows: a switch on a line of its own only takes up space.
+const _pageLayout = PageLayoutTheme(
+  narrowWidth: 320,
+  minLabelWidth: 160,
+  minValueWidth: 320,
+);
 
 class SettingsContentPanel extends StatelessWidget {
   final SettingsCategory category;
@@ -35,26 +44,37 @@ class SettingsContentPanel extends StatelessWidget {
 
     return RouteShortcuts(
       bindings: {AppShortcut.save: save},
-      child: Padding(
-        padding: const EdgeInsets.all(16),
+      child: Theme(
+        data: theme.copyWith(
+          extensions: [...theme.extensions.values, _pageLayout],
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              category.label,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
+            PageColumn(
+              padding: const EdgeInsets.only(top: 16),
+              child: Text(
+                category.label,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
             const Divider(),
             Expanded(
+              // The whole width scrolls, not just the column.
               child: ListView(
-                children: [_SettingsCategoryContent(category: category)],
+                children: [
+                  PageColumn(
+                    child: _SettingsCategoryContent(category: category),
+                  ),
+                ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(top: 16, bottom: 8),
+            PageColumn(
+              padding: const EdgeInsets.only(top: 16, bottom: 24),
               child: Center(
+                heightFactor: 1,
                 // The keys can change while this is on screen.
                 child: SignalBuilder(
                   builder: (context) => Tooltip(

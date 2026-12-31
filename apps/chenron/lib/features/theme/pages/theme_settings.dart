@@ -1,3 +1,4 @@
+import "package:chenron/features/settings/ui/shared/settings_section.dart";
 import "package:chenron/features/theme/ui/components/available_theme_selector.dart";
 import "package:chenron/features/theme/ui/components/dark_mode_switch.dart";
 import "package:chenron/features/theme/ui/components/theme_options_section.dart";
@@ -9,13 +10,13 @@ class ThemeSettingsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        AvailableThemeSelector(),
-        SizedBox(height: 8),
-        DarkModeSwitch(),
-        SizedBox(height: 16),
+        SettingsSection(
+          title: "Look",
+          children: [DarkModeSwitch(), AvailableThemeSelector()],
+        ),
         ThemeOptionsSection(),
       ],
     );
