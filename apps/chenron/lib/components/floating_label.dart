@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 /// A widget that shows a floating label to the right on hover or focus.
 ///
@@ -76,7 +77,7 @@ class _FloatingLabelState extends State<FloatingLabel> {
               child: IgnorePointer(
                 child: Material(
                   elevation: 4,
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: context.buttonRadius,
                   color: colorScheme.inverseSurface,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(

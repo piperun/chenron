@@ -3,6 +3,7 @@ import "package:flutter/services.dart";
 import "dart:async";
 import "package:database/models/item.dart";
 import "package:url_launcher/url_launcher.dart" as url_launcher;
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class ItemUtils {
   static String getUrl(FolderItem item) {
@@ -88,7 +89,7 @@ class ItemUtils {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
               color: baseColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: context.buttonRadius,
               border: Border.all(color: baseColor.withValues(alpha: 0.3)),
             ),
             child: Row(
@@ -127,7 +128,7 @@ class ItemUtils {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
               color: muted.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: context.buttonRadius,
               border: Border.all(color: muted.withValues(alpha: 0.3)),
             ),
             child: Text(
@@ -191,7 +192,7 @@ class ItemIcon extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(size * 0.2),
+        borderRadius: context.inputRadius,
       ),
       child: Icon(icon, color: iconColor, size: size * 0.625),
     );

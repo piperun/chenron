@@ -15,6 +15,7 @@ import "package:chenron/shared/item_detail/components/detail_header.dart";
 import "package:chenron/shared/item_detail/components/hero_section.dart";
 import "package:chenron/shared/item_detail/components/details_table.dart";
 import "package:chenron/shared/item_detail/components/tags_section.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 /// Shows the item detail dialog for any item type.
 void showItemDetailDialog(
@@ -145,7 +146,7 @@ class _ItemDetailDialogState extends State<ItemDetailDialog> {
         ),
         decoration: BoxDecoration(
           color: theme.cardColor,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: context.dialogRadius,
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.2),

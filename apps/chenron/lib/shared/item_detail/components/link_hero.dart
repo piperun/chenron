@@ -158,10 +158,10 @@ class _LinkHeroState extends State<LinkHero> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            FilledButton.icon(
+            MinorButton(
+              label: "Open Link",
+              icon: Icons.open_in_new,
               onPressed: _handleOpenLink,
-              icon: const Icon(Icons.open_in_new, size: 16),
-              label: const Text("Open Link"),
             ),
             MinorButton(
               label: "Copy URL",

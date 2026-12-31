@@ -12,6 +12,7 @@ import "package:chenron/features/theme/pages/theme_settings.dart";
 import "package:chenron/shared/shortcuts/app_shortcuts.dart";
 import "package:flutter/material.dart";
 import "package:signals/signals_flutter.dart";
+import "package:vibe/vibe.dart";
 
 class SettingsContentPanel extends StatelessWidget {
   final SettingsCategory category;
@@ -58,9 +59,9 @@ class SettingsContentPanel extends StatelessWidget {
                 child: SignalBuilder(
                   builder: (context) => Tooltip(
                     message: AppShortcut.save.hint("Save"),
-                    child: ElevatedButton(
+                    child: MinorButton(
+                      label: "Save Settings",
                       onPressed: save,
-                      child: const Text("Save Settings"),
                     ),
                   ),
                 ),

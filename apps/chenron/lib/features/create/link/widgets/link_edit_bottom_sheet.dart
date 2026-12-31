@@ -8,6 +8,7 @@ import "package:chenron/shared/shortcuts/app_shortcuts.dart";
 import "package:chenron/shared/suggestions/filing_context.dart";
 import "package:chenron/shared/suggestions/tag_input.dart";
 import "package:chenron/shared/ui/folder_picker.dart";
+import "package:vibe/vibe.dart";
 
 class LinkEditBottomSheet extends StatefulWidget {
   final LinkEntry entry;
@@ -136,10 +137,10 @@ class _LinkEditBottomSheetState extends State<LinkEditBottomSheet> {
             ),
             Tooltip(
               message: AppShortcut.save.hint("Update"),
-              child: FilledButton.icon(
+              child: MinorButton(
+                label: "Update",
+                icon: Icons.save,
                 onPressed: _handleSave,
-                icon: const Icon(Icons.save, size: 18),
-                label: const Text("Update"),
               ),
             ),
           ],

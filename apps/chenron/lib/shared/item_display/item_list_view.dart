@@ -10,6 +10,7 @@ import "package:chenron/shared/item_display/widgets/item_empty_state.dart";
 import "package:chenron/shared/item_display/widgets/selectable_item_wrapper.dart";
 import "package:chenron/shared/item_display/widgets/viewer_item/viewer_item.dart";
 import "package:chenron/shared/item_display/item_viewport_source.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class ItemListView extends StatelessWidget {
   final ItemViewportSource source;
@@ -122,7 +123,7 @@ class ItemListView extends StatelessWidget {
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           color: theme.colorScheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: context.cardRadius,
                         ),
                       ),
                     ),

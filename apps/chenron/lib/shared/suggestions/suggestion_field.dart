@@ -2,6 +2,7 @@ import "dart:math" as math;
 
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 /// One entry a [SuggestionField] can offer.
 @immutable
@@ -414,16 +415,11 @@ class _SuggestionList<T> extends StatelessWidget {
     final muted =
         theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant);
 
-    // The theme decides how round surfaces are.
-    final cardShape = theme.cardTheme.shape;
-    final shape = cardShape is OutlinedBorder
-        ? cardShape
-        : RoundedRectangleBorder(borderRadius: BorderRadius.circular(8));
-
     return Material(
       elevation: 8,
       color: colors.surface,
-      shape: shape.copyWith(
+      shape: RoundedRectangleBorder(
+        borderRadius: context.cardRadius,
         side: BorderSide(color: colors.outline.withValues(alpha: 0.4)),
       ),
       clipBehavior: Clip.antiAlias,
@@ -548,6 +544,7 @@ class SuggestedChips<T> extends StatelessWidget {
           ),
           for (final option in options)
             ActionChip(
+              shape: RoundedRectangleBorder(borderRadius: context.buttonRadius),
               key: Key("${keyPrefix}_${option.label}"),
               visualDensity: VisualDensity.compact,
               avatar: const Icon(Icons.add, size: 16),

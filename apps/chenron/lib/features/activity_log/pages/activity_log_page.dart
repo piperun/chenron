@@ -4,6 +4,7 @@ import "dart:io";
 
 import "package:chenron/features/activity_log/activity_log_settings.dart";
 import "package:chenron/utils/safe_async.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 import "package:database/database.dart";
 import "package:database/features.dart";
 import "package:file_picker/file_picker.dart";
@@ -287,9 +288,9 @@ class _TtlSettingsDialogState extends State<_TtlSettingsDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: const Text("Cancel"),
         ),
-        FilledButton(
+        MinorButton(
+          label: "Save",
           onPressed: () => Navigator.of(context).pop(_selected),
-          child: const Text("Save"),
         ),
       ],
     );
@@ -369,7 +370,7 @@ class _LogEntrySubtitle extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
         decoration: BoxDecoration(
           color: theme.colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: context.buttonRadius,
         ),
         child: Text(
           _serviceLabel(job.service),

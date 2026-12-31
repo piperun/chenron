@@ -1,9 +1,9 @@
 import "package:flutter/material.dart";
 import "package:database/database.dart";
 import "package:database/features.dart";
-import "package:vibe/vibe.dart";
 
 import "package:chenron/components/floating_label.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class FolderList extends StatelessWidget {
   final bool isLoading;
@@ -97,7 +97,7 @@ class _FolderRowState extends State<_FolderRow> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final rowRadius = BorderRadius.circular(ShapeTokens.of(context).cardCorner);
+    final rowRadius = context.cardRadius;
     final folderColor = widget.folder.color != null
         ? Color(widget.folder.color!)
         : colorScheme.primary;
@@ -175,8 +175,7 @@ class _FolderRowState extends State<_FolderRow> {
     final counts = widget.folder.counts;
 
     final colorScheme = Theme.of(context).colorScheme;
-    final badgeRadius =
-        BorderRadius.circular(ShapeTokens.of(context).buttonCorner);
+    final badgeRadius = context.buttonRadius;
     final badgeConfig = {
       FolderItemType.link: (icon: Icons.link, color: colorScheme.primary),
       FolderItemType.document: (

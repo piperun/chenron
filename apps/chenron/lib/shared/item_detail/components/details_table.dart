@@ -3,6 +3,7 @@ import "package:url_launcher/url_launcher.dart" as url_launcher;
 
 import "package:chenron/shared/item_detail/item_detail_data.dart";
 import "package:chenron/shared/utils/time_formatter.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class DetailsTable extends StatelessWidget {
   final ItemDetailData data;
@@ -144,7 +145,7 @@ class ArchiveBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: theme.colorScheme.tertiaryContainer.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: context.buttonRadius,
         border: Border.all(
           color: theme.colorScheme.tertiary.withValues(alpha: 0.3),
         ),
@@ -176,7 +177,7 @@ class ArchiveBadge extends StatelessWidget {
     if (url != null) {
       return InkWell(
         onTap: _handleTap,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: context.buttonRadius,
         child: badge,
       );
     }

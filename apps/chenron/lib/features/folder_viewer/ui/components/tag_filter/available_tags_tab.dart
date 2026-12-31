@@ -1,5 +1,6 @@
 import "package:database/database.dart";
 import "package:flutter/material.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class AvailableTagsTab extends StatelessWidget {
   final List<Tag> availableTags;
@@ -56,15 +57,15 @@ class AvailableTagsTab extends StatelessWidget {
                   "Search tags or type #tag to include, -#tag to exclude...",
               prefixIcon: const Icon(Icons.search, size: 20),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: context.inputRadius,
                 borderSide: BorderSide(color: theme.dividerColor),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: context.inputRadius,
                 borderSide: BorderSide(color: theme.dividerColor),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: context.inputRadius,
                 borderSide: BorderSide(color: theme.colorScheme.primary),
               ),
               contentPadding:
@@ -157,7 +158,7 @@ class _AvailableTagItem extends StatelessWidget {
         color: hasFilter
             ? (isIncluded ? theme.colorScheme.tertiary : theme.colorScheme.error).withValues(alpha: 0.05)
             : Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: context.buttonRadius,
         border: hasFilter
             ? Border.all(
                 color: (isIncluded ? theme.colorScheme.tertiary : theme.colorScheme.error)

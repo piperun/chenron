@@ -8,6 +8,7 @@ import "package:chenron/shared/bottom_sheet/bottom_sheet_scaffold.dart";
 import "package:chenron/shared/bottom_sheet/sheet_action_bar.dart";
 import "package:chenron/shared/empty_state/empty_state.dart";
 import "package:chenron/utils/safe_async.dart";
+import "package:vibe/vibe.dart";
 
 /// A generic picker sheet that loads items, lets the user search and select,
 /// then returns the selected items.
@@ -202,10 +203,10 @@ class _ItemPickerSheetState<T, R> extends State<ItemPickerSheet<T, R>> {
             onPressed: () => Navigator.pop(context),
             child: const Text("Cancel"),
           ),
-          FilledButton.icon(
+          MinorButton(
+            label: "Add (${_selectedIds.length})",
+            icon: Icons.check,
             onPressed: _selectedIds.isNotEmpty ? _handleAdd : null,
-            icon: const Icon(Icons.check, size: 18),
-            label: Text("Add (${_selectedIds.length})"),
           ),
         ],
       ),

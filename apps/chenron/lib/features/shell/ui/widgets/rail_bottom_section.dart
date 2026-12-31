@@ -1,6 +1,7 @@
 import "dart:async";
 import "package:flutter/material.dart";
 import "package:vibe/vibe.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class RailBottomSection extends StatelessWidget {
   final bool showPlanInfo;
@@ -53,7 +54,7 @@ class RailBottomSection extends StatelessWidget {
                             style: BorderStyle.solid,
                           ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: context.buttonRadius,
                           ),
                         ),
                         child: Text(

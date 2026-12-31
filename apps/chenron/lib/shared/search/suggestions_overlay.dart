@@ -8,6 +8,7 @@ import "package:flutter/services.dart";
 import "package:chenron/shared/search/search_controller.dart";
 import "package:chenron/shared/search/suggestion_builder.dart";
 import "package:chenron/shared/utils/debouncer.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 import "package:signals/signals_flutter.dart";
 
 /// A custom overlay that shows search suggestions without interfering with typing.
@@ -217,7 +218,7 @@ class _SuggestionsOverlayState extends State<SuggestionsOverlay> {
             groupId: _tapGroup,
             child: Material(
               elevation: 8,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: context.cardRadius,
               // Surface color goes on Material (the ink-splash root for
               // descendant ListTiles) rather than the wrapping Container,
               // so Flutter 3.44+ doesn't assert. Container keeps the
@@ -227,7 +228,7 @@ class _SuggestionsOverlayState extends State<SuggestionsOverlay> {
               child: Container(
                 constraints: const BoxConstraints(maxHeight: 400),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: context.cardRadius,
                   border: Border.all(
                     color: Theme.of(context)
                         .colorScheme
@@ -266,7 +267,7 @@ class _SuggestionsOverlayState extends State<SuggestionsOverlay> {
                               selectedTileColor: colorScheme.primaryContainer,
                               selectedColor: colorScheme.onPrimaryContainer,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: context.buttonRadius,
                               ),
                               leading: Icon(item.icon),
                               title: RichText(

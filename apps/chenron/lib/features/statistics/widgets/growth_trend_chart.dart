@@ -5,6 +5,7 @@ import "package:intl/intl.dart";
 import "package:vibe/vibe.dart";
 import "package:chenron/features/statistics/widgets/chart_card.dart";
 import "package:chenron/features/statistics/widgets/time_range_selector.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class GrowthTrendChart extends StatelessWidget {
   final List<Statistic> history;
@@ -41,12 +42,16 @@ class GrowthTrendChart extends StatelessWidget {
                   ),
                 ),
               )
-            : LineChart(_buildChartData(theme, palette)),
+            : LineChart(_buildChartData(context, theme, palette)),
       ),
     );
   }
 
-  LineChartData _buildChartData(ThemeData theme, ChartPalette palette) {
+  LineChartData _buildChartData(
+    BuildContext context,
+    ThemeData theme,
+    ChartPalette palette,
+  ) {
     final sorted = List<Statistic>.from(history)
       ..sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
 
@@ -126,7 +131,7 @@ class GrowthTrendChart extends StatelessWidget {
             final hsl = HSLColor.fromColor(theme.colorScheme.primary);
             return hsl.withSaturation(0.40).withLightness(0.20).toColor();
           },
-          tooltipBorderRadius: BorderRadius.circular(8),
+          tooltipBorderRadius: context.buttonRadius,
           tooltipPadding:
               const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           getTooltipItems: (touchedSpots) {

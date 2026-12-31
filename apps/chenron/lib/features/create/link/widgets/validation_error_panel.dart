@@ -1,5 +1,6 @@
 import "package:flutter/material.dart";
 import "package:chenron/features/create/link/models/validation_result.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 /// An expandable panel that displays validation errors grouped by line
 class ValidationErrorPanel extends StatefulWidget {
@@ -125,7 +126,7 @@ class _ErrorLineItem extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
                   color: theme.colorScheme.errorContainer,
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: context.buttonRadius,
                 ),
                 child: Text(
                   "Line ${line.lineNumber}",

@@ -1,5 +1,6 @@
 import "package:flutter/material.dart";
 import "package:database/database.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class TypeChip extends StatelessWidget {
   final FolderItemType type;
@@ -13,7 +14,7 @@ class TypeChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: theme.colorScheme.primaryContainer,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: context.buttonRadius,
       ),
       child: Text(
         type.name,

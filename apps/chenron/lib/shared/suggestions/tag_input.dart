@@ -1,8 +1,10 @@
 import "package:chenron/shared/suggestions/filing_context.dart";
 import "package:chenron/shared/suggestions/suggestion_field.dart";
 import "package:chenron/utils/validation/tag_validator.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 import "package:database/features.dart";
 import "package:flutter/material.dart";
+import "package:vibe/vibe.dart";
 
 /// How tags are offered in a [SuggestionField].
 List<SuggestionOption<String>> tagOptions(
@@ -135,14 +137,14 @@ class _TagInputState extends State<TagInput> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                FilledButton.icon(
+                MinorButton(
                   key: _key("tag_add_button"),
+                  label: "Add",
+                  icon: Icons.add,
                   onPressed: () {
                     _addTyped();
                     _focusNode.requestFocus();
                   },
-                  icon: const Icon(Icons.add, size: 18),
-                  label: const Text("Add"),
                 ),
               ],
             ),
@@ -169,7 +171,7 @@ class _TagInputState extends State<TagInput> {
                         color: theme.colorScheme.onSecondaryContainer,
                       ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: context.buttonRadius,
                         side: BorderSide(
                           color:
                               theme.colorScheme.secondary.withValues(alpha: 0.5),

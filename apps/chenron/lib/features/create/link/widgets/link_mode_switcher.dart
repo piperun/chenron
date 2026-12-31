@@ -1,4 +1,5 @@
 import "package:chenron/features/create/link/notifiers/create_link_notifier.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 import "package:flutter/material.dart";
 
 class ModeSwitcher extends StatelessWidget {
@@ -23,7 +24,7 @@ class ModeSwitcher extends StatelessWidget {
         Container(
           decoration: BoxDecoration(
             border: Border.all(color: theme.colorScheme.outline),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: context.cardRadius,
             color: theme.colorScheme.surfaceContainerHighest,
           ),
           child: Row(
@@ -77,14 +78,14 @@ class _ModeButton extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: context.buttonRadius,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
           color: isActive
               ? theme.colorScheme.primaryContainer
               : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: context.buttonRadius,
         ),
         child: Text(
           label,

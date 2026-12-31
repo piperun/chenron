@@ -1,5 +1,6 @@
 import "package:flutter/material.dart";
 import "package:chenron/shared/item_display/widgets/display_mode/display_mode.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 /// Compact dropdown widget for switching between display modes
 class DisplayModeSwitcher extends StatelessWidget {
@@ -47,7 +48,7 @@ class DisplayModeSwitcher extends StatelessWidget {
         decoration: BoxDecoration(
           color: theme.colorScheme.surfaceContainer,
           border: Border.all(color: theme.dividerColor),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: context.buttonRadius,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

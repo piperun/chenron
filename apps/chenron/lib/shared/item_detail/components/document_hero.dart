@@ -3,6 +3,7 @@ import "package:database/models/document_file_type.dart";
 
 import "package:chenron/shared/item_detail/item_detail_data.dart";
 import "package:chenron/shared/item_detail/components/type_chip.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class DocumentHero extends StatelessWidget {
   final ItemDetailData data;
@@ -34,7 +35,7 @@ class DocumentHero extends StatelessWidget {
                     const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: theme.colorScheme.tertiaryContainer,
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: context.buttonRadius,
                 ),
                 child: Text(
                   data.fileType!.displayName,

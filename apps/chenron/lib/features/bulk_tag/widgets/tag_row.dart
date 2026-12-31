@@ -1,5 +1,6 @@
 import "package:chenron/features/bulk_tag/models/bulk_tag_result.dart";
 import "package:chenron/shared/color_picker/color_dot.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 import "package:flutter/material.dart";
 
 class TagRow extends StatelessWidget {
@@ -56,13 +57,13 @@ class TagRow extends StatelessWidget {
 
     return InkWell(
       onTap: onToggle,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: context.buttonRadius,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         margin: const EdgeInsets.only(bottom: 4),
         decoration: BoxDecoration(
           color: bgColor,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: context.buttonRadius,
           border: Border.all(color: borderColor),
         ),
         child: Row(

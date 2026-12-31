@@ -2,6 +2,7 @@ import "package:database/database.dart";
 import "package:flutter/material.dart";
 import "package:intl/intl.dart";
 import "package:chenron/shared/item_display/widgets/toolbar/display_toggle_popup.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class FolderHeader extends StatelessWidget {
   final Folder folder;
@@ -250,10 +251,10 @@ class _ChromeIconButton extends StatelessWidget {
       message: tooltip,
       child: Material(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: context.buttonRadius,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: context.buttonRadius,
           child: Padding(
             padding: const EdgeInsets.all(8),
             child: child,
@@ -297,7 +298,7 @@ class _TagChipState extends State<_TagChip> {
             color: _hovering
                 ? hoverColor
                 : accentColor.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: context.buttonRadius,
             border: Border.all(
               color: accentColor
                   .withValues(alpha: _hovering ? 0.9 : 0.6),

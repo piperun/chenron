@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 /// Builder that receives the [ScrollController] from the
 /// [DraggableScrollableSheet] so the body can attach it to a scrollable.
@@ -62,7 +63,7 @@ class _SheetContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    const radius = BorderRadius.vertical(top: Radius.circular(20));
+    final radius = context.dialogTopRadius;
     // The Material wrapper provides the surface color + ink-splash root
     // for descendant ListTiles. Flutter 3.44+ asserts that a ListTile
     // can't sit under a DecoratedBox with a background color before

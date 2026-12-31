@@ -4,6 +4,7 @@ import "package:database/features.dart";
 import "package:vibe/vibe.dart";
 import "package:chenron/features/statistics/widgets/chart_card.dart";
 import "package:chenron/features/statistics/widgets/aggregation_counter.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class FolderCompositionChart extends StatefulWidget {
   final List<FolderItemCount> folderCounts;
@@ -159,7 +160,7 @@ class _FolderCompositionChartState extends State<FolderCompositionChart>
             final hsl = HSLColor.fromColor(theme.colorScheme.primary);
             return hsl.withSaturation(0.40).withLightness(0.20).toColor();
           },
-          tooltipBorderRadius: BorderRadius.circular(8),
+          tooltipBorderRadius: context.buttonRadius,
           tooltipPadding:
               const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           getTooltipItem: (group, groupIndex, rod, rodIndex) {
@@ -227,8 +228,7 @@ class _FolderCompositionChartState extends State<FolderCompositionChart>
               // charts symmetric.
               color: Colors.transparent,
               width: 20,
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(4)),
+              borderRadius: context.barRadius,
             ),
           ],
         );

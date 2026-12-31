@@ -102,7 +102,6 @@ class _Legend extends StatelessWidget {
                 height: 10,
                 decoration: BoxDecoration(
                   color: color,
-                  borderRadius: BorderRadius.circular(2),
                 ),
               ),
               const SizedBox(width: 6),

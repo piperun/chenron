@@ -1,5 +1,6 @@
 import "package:flutter/material.dart";
 import "package:chenron/features/create/link/models/validation_result.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 /// An editable code field with line numbers that stay perfectly aligned
 ///
@@ -91,7 +92,7 @@ class EditableCodeFieldState extends State<EditableCodeField> {
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: theme.colorScheme.outline),
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: context.inputRadius,
       ),
       child: SizedBox(
         height: widget.maxLines *

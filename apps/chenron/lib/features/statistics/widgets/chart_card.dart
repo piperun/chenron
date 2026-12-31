@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class ChartCard extends StatelessWidget {
   final String title;
@@ -19,7 +20,7 @@ class ChartCard extends StatelessWidget {
     return Card(
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.cardRadius,
         side: BorderSide(color: theme.dividerColor),
       ),
       child: Padding(

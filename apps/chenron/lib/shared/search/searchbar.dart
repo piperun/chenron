@@ -8,6 +8,7 @@ import "package:database/database.dart";
 import "package:core/patterns/include_options.dart";
 import "package:flutter/material.dart";
 import "package:chenron/locator.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 import "package:signals/signals_flutter.dart";
 
 /// Global search bar with suggestions, history, and navigation
@@ -142,7 +143,7 @@ class _GlobalSearchBarView extends StatelessWidget {
         EdgeInsets.symmetric(horizontal: 16.0),
       ),
       shape: WidgetStatePropertyAll(
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        RoundedRectangleBorder(borderRadius: context.inputRadius),
       ),
       elevation: const WidgetStatePropertyAll(0),
       backgroundColor: WidgetStatePropertyAll(colorScheme.surfaceContainerLow),

@@ -3,6 +3,7 @@ import "package:database/database.dart";
 
 import "package:chenron/shared/suggestions/filing_context.dart";
 import "package:chenron/shared/suggestions/tag_input.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class TagsSection extends StatelessWidget {
   final List<Tag> tags;
@@ -82,7 +83,7 @@ class ReadOnlyTagChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: baseColor.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.buttonRadius,
         border: Border.all(color: baseColor.withValues(alpha: 0.3)),
       ),
       child: Row(

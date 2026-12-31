@@ -1,5 +1,6 @@
 import "package:flutter/material.dart";
 import "package:vibe/vibe.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 /// Data model for items to be deleted
 class DeletableItem {
@@ -108,7 +109,7 @@ class _DeleteConfirmationDialogState extends State<DeleteConfirmationDialog> {
     final requiresTypedConfirmation = count > 3;
 
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: context.dialogRadius),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 500, maxHeight: 600),
         child: Column(
@@ -158,10 +159,7 @@ class _DialogHeader extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: colorScheme.errorContainer,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(16),
-          topRight: Radius.circular(16),
-        ),
+        borderRadius: context.dialogTopRadius,
       ),
       child: Row(
         children: [
@@ -195,7 +193,7 @@ class _ItemList extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 20),
       decoration: BoxDecoration(
         border: Border.all(color: colorScheme.outlineVariant),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: context.cardRadius,
       ),
       child: ListView.separated(
         shrinkWrap: true,
@@ -247,7 +245,7 @@ class _DeleteConfirmationField extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final errorBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: context.inputRadius,
       borderSide: BorderSide(color: colorScheme.error, width: 2),
     );
 
@@ -269,7 +267,7 @@ class _DeleteConfirmationField extends StatelessWidget {
             decoration: InputDecoration(
               hintText: "DELETE",
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: context.inputRadius,
               ),
               focusedBorder: errorBorder,
               errorBorder: errorBorder,

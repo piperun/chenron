@@ -2,8 +2,10 @@ import "dart:async";
 
 import "package:chenron/features/folder_viewer/ui/components/tag_filter/active_filters_tab.dart";
 import "package:chenron/features/folder_viewer/ui/components/tag_filter/available_tags_tab.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 import "package:database/database.dart";
 import "package:flutter/material.dart";
+import "package:vibe/vibe.dart";
 
 enum TagFilterTab { active, available }
 
@@ -219,7 +221,7 @@ class _TagFilterModalState extends State<TagFilterModal> {
         height: 640,
         decoration: BoxDecoration(
           color: theme.cardColor,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: context.dialogRadius,
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.3),
@@ -338,18 +340,11 @@ class _TagFilterModalState extends State<TagFilterModal> {
                   top: BorderSide(color: theme.dividerColor, width: 1),
                 ),
               ),
-              child: ElevatedButton(
-                onPressed: _applyFilters,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: theme.colorScheme.primary,
-                  foregroundColor: theme.colorScheme.onPrimary,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8)),
-                ),
-                child: const Text(
-                  "Apply Filters",
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: MinorButton(
+                  label: "Apply Filters",
+                  onPressed: _applyFilters,
                 ),
               ),
             ),
@@ -411,7 +406,7 @@ class _TabButton extends StatelessWidget {
                       const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
                     color: theme.colorScheme.primary.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: context.buttonRadius,
                   ),
                   child: Text(
                     "$count",

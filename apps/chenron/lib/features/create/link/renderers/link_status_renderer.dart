@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
 import "package:chenron/features/create/link/models/link_entry.dart";
 import "package:chenron/features/create/link/renderers/link_validation_dialog.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class _StatusInfo {
   final IconData icon;
@@ -21,7 +22,7 @@ class LinkStatusRenderer {
     
     return InkWell(
       onTap: () => LinkValidationDialog.show(context, entry, theme),
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: context.buttonRadius,
       child: Padding(
         padding: const EdgeInsets.all(4),
         child: Tooltip(

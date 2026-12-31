@@ -8,6 +8,7 @@ import "package:database/database.dart";
 import "package:database/features.dart";
 import "package:flutter/material.dart";
 import "package:signals/signals_flutter.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 /// Chips, text field and suggestions for editing a set of folders.
 ///
@@ -119,11 +120,13 @@ class _FolderInputState extends State<FolderInput> {
       children: [
         for (final folder in widget.selected)
           Chip(
+            shape: RoundedRectangleBorder(borderRadius: context.buttonRadius),
             label: Text(folder.title),
             onDeleted: canRemove ? () => widget.onRemoved(folder) : null,
           ),
         if (!widget.readOnly)
           ActionChip(
+            shape: RoundedRectangleBorder(borderRadius: context.buttonRadius),
             avatar: const Icon(Icons.add, size: 18),
             label: const Text("Add Folder"),
             tooltip: "Browse all folders",

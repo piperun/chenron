@@ -2,6 +2,7 @@ import "package:flutter/material.dart";
 import "package:chenron/shared/search/search_filter.dart";
 import "package:chenron/shared/search/search_features.dart";
 import "package:chenron/shared/search/search_history.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 /// A simple searchbar for local filtering (e.g., filtering items in a list)
 ///
@@ -54,15 +55,15 @@ class LocalSearchBar extends StatelessWidget {
                 )
               : null,
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: context.inputRadius,
             borderSide: BorderSide(color: theme.dividerColor),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: context.inputRadius,
             borderSide: BorderSide(color: theme.dividerColor),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: context.inputRadius,
             borderSide: BorderSide(color: theme.colorScheme.primary),
           ),
           contentPadding: const EdgeInsets.symmetric(

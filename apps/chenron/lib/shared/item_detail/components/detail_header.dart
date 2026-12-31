@@ -1,5 +1,6 @@
 import "package:flutter/material.dart";
 import "package:database/database.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class DetailHeader extends StatelessWidget {
   final FolderItemType itemType;
@@ -25,10 +26,7 @@ class DetailHeader extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(16),
-          topRight: Radius.circular(16),
-        ),
+        borderRadius: context.dialogTopRadius,
       ),
       child: Row(
         children: [

@@ -3,6 +3,7 @@ import "package:vibe/vibe.dart";
 
 import "package:chenron/components/floating_label.dart";
 import "package:chenron/features/shell/ui/sections/navigation_section.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class RailHeader extends StatelessWidget {
   final bool isExtended;
@@ -176,7 +177,7 @@ class _SectionDestination extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: context.buttonRadius,
         child: LayoutBuilder(
           builder: (context, constraints) {
             // Icon (20) + padding (16/24) + gap (8) + label needs ~90px
@@ -189,7 +190,7 @@ class _SectionDestination extends StatelessWidget {
               ),
               decoration: BoxDecoration(
                 color: bgColor,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: context.buttonRadius,
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,

@@ -10,6 +10,7 @@ import "package:chenron/shared/item_display/widgets/item_empty_state.dart";
 import "package:chenron/shared/item_display/widgets/selectable_item_wrapper.dart";
 import "package:chenron/shared/item_display/widgets/viewer_item/viewer_item.dart";
 import "package:chenron/shared/item_display/item_viewport_source.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class ItemGridView extends StatelessWidget {
   final ItemViewportSource source;
@@ -122,7 +123,7 @@ class ItemGridView extends StatelessWidget {
                     key: ValueKey("item-viewport-loading-$index"),
                     decoration: BoxDecoration(
                       color: theme.colorScheme.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: context.cardRadius,
                     ),
                   ),
                 );

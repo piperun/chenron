@@ -1,5 +1,6 @@
 import "package:flutter/material.dart";
 import "package:chenron/components/floating_label.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class RailFilter extends StatefulWidget {
   final bool isExtended;
@@ -68,7 +69,7 @@ class _RailFilterState extends State<RailFilter> {
             hintText: "Filter folders...",
             prefixIcon: const Icon(Icons.filter_list, size: 20),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: context.inputRadius,
             ),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 12,
@@ -139,7 +140,7 @@ class _FilterOverlay extends StatelessWidget {
           offset: const Offset(4, 0),
           child: Material(
             elevation: 4,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: context.cardRadius,
             color: colorScheme.surfaceContainer,
             child: SizedBox(
               width: 220,
@@ -155,7 +156,7 @@ class _FilterOverlay extends StatelessWidget {
                     onPressed: onClose,
                   ),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: context.inputRadius,
                     borderSide: BorderSide.none,
                   ),
                   contentPadding: const EdgeInsets.symmetric(

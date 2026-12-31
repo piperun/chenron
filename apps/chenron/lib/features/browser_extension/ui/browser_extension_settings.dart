@@ -141,11 +141,11 @@ class _ConnectionCode extends StatelessWidget {
                 key: const Key("browser_extension_code"),
                 style: const TextStyle(fontFamily: "monospace"),
               ),
-              FilledButton.icon(
+              MinorButton(
                 key: const Key("browser_extension_copy"),
+                label: "Copy code",
+                icon: Icons.copy,
                 onPressed: onCopy,
-                icon: const Icon(Icons.copy, size: 18),
-                label: const Text("Copy code"),
               ),
               MinorButton(label: "New code", onPressed: onRenew),
             ],

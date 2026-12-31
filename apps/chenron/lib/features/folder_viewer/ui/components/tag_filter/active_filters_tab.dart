@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class ActiveFiltersTab extends StatefulWidget {
   final Set<String> includedTags;
@@ -59,15 +60,15 @@ class _ActiveFiltersTabState extends State<ActiveFiltersTab> {
                     hintText: "Search active tags...",
                     prefixIcon: const Icon(Icons.search, size: 20),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: context.inputRadius,
                       borderSide: BorderSide(color: theme.dividerColor),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: context.inputRadius,
                       borderSide: BorderSide(color: theme.dividerColor),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: context.inputRadius,
                       borderSide: BorderSide(color: theme.colorScheme.primary),
                     ),
                     contentPadding: const EdgeInsets.symmetric(
@@ -249,6 +250,7 @@ class _ActiveFilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Chip(
+      shape: RoundedRectangleBorder(borderRadius: context.buttonRadius),
       label: Text(tag),
       deleteIcon: const Icon(Icons.close, size: 18),
       onDeleted: onRemove,

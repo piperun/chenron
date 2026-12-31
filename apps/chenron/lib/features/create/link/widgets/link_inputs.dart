@@ -3,6 +3,7 @@ import "package:chenron/features/create/link/models/validation_result.dart";
 import "package:chenron/features/create/link/widgets/validation_error_panel.dart";
 import "package:chenron/shared/suggestions/suggestion_field.dart";
 import "package:flutter/material.dart";
+import "package:vibe/vibe.dart";
 
 class SingleInput extends StatelessWidget {
   final TextEditingController controller;
@@ -71,13 +72,13 @@ class SingleInput extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        FilledButton.icon(
+        MinorButton(
           key: keyPrefix != null
               ? Key("${keyPrefix}_add_button")
               : const Key("single_add_button"),
+          label: "Add",
+          icon: Icons.add,
           onPressed: onAdd,
-          icon: const Icon(Icons.add, size: 18),
-          label: const Text("Add"),
         ),
       ],
     );
@@ -133,11 +134,11 @@ class BulkInput extends StatelessWidget {
               child: const Text("Clear"),
             ),
             const SizedBox(width: 8),
-            FilledButton.icon(
+            MinorButton(
               key: const Key("bulk_add_button"),
+              label: "Add",
+              icon: Icons.upload,
               onPressed: onAdd,
-              icon: const Icon(Icons.upload, size: 18),
-              label: const Text("Add"),
             ),
           ],
         ),

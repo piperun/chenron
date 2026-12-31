@@ -5,6 +5,7 @@ import "package:chenron/features/bulk_tag/widgets/tag_list.dart";
 import "package:chenron/locator.dart";
 import "package:chenron/utils/safe_async.dart";
 import "package:chenron/utils/validation/tag_validator.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 import "package:database/database.dart";
 import "package:database/features.dart";
 import "package:flutter/material.dart";
@@ -250,7 +251,7 @@ class _BulkTagDialogState extends State<_BulkTagDialog> {
     final hasItems = itemCount > 0;
 
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: context.dialogRadius),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 520, maxHeight: 640),
         child: Column(
@@ -274,7 +275,7 @@ class _BulkTagDialogState extends State<_BulkTagDialog> {
                   hintText: "Search or type new tag...",
                   prefixIcon: const Icon(Icons.search, size: 20),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: context.inputRadius,
                   ),
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -458,7 +459,7 @@ class _DialogFooter extends StatelessWidget {
                           color: colorScheme.onPrimaryContainer,
                         ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: context.buttonRadius,
                           side: BorderSide(
                             color: colorScheme.primary.withValues(alpha: 0.5),
                           ),
@@ -474,7 +475,7 @@ class _DialogFooter extends StatelessWidget {
                             color: colorScheme.onErrorContainer,
                           ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: context.buttonRadius,
                             side: BorderSide(
                               color: colorScheme.error.withValues(alpha: 0.5),
                             ),
@@ -494,9 +495,9 @@ class _DialogFooter extends StatelessWidget {
                 child: const Text("Cancel"),
               ),
               const SizedBox(width: 8),
-              FilledButton(
+              MinorButton(
+                label: applyLabel,
                 onPressed: hasChanges ? onApply : null,
-                child: Text(applyLabel),
               ),
             ],
           ),

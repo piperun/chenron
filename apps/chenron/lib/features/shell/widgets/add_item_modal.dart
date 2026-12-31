@@ -4,7 +4,9 @@ import "package:chenron/features/create/folder/pages/create_folder.dart";
 import "package:chenron/features/create/link/pages/create_link.dart";
 import "package:chenron/responsible_design/breakpoints.dart";
 import "package:chenron/shared/shortcuts/app_shortcuts.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 import "package:database/models/item.dart";
+import "package:vibe/vibe.dart";
 
 /// A modal that allows users to select an item type.
 ///
@@ -65,7 +67,7 @@ class _AddItemModalState extends State<AddItemModal> {
 
     return Dialog(
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: context.dialogRadius,
       ),
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
@@ -212,14 +214,14 @@ class _TypeCard extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: context.cardRadius,
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           border: Border.all(
             color: theme.colorScheme.outlineVariant,
           ),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: context.cardRadius,
         ),
         child: Row(
           children: [
@@ -228,7 +230,7 @@ class _TypeCard extends StatelessWidget {
               height: 48,
               decoration: BoxDecoration(
                 color: theme.colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: context.buttonRadius,
               ),
               child: Icon(
                 icon,
@@ -433,11 +435,11 @@ class _FormHeader extends StatelessWidget {
             onPressed: onCancel,
             child: const Text("Cancel"),
           ),
-          const SizedBox(width: 4),
-          FilledButton.icon(
+          const SizedBox(width: 8),
+          MinorButton(
+            label: "Save",
+            icon: Icons.save,
             onPressed: isSaveEnabled ? onSave : null,
-            icon: const Icon(Icons.save, size: 18),
-            label: const Text("Save"),
           ),
         ],
       ),

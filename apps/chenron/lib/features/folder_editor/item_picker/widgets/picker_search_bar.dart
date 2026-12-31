@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class PickerSearchBar extends StatelessWidget {
   final ValueChanged<String> onChanged;
@@ -19,7 +20,7 @@ class PickerSearchBar extends StatelessWidget {
         hintText: hintText,
         prefixIcon: const Icon(Icons.search),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: context.inputRadius,
           borderSide: BorderSide(color: theme.colorScheme.outline),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 12),

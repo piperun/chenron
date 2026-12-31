@@ -2,6 +2,7 @@ import "package:app_logger/app_logger.dart";
 import "package:chenron/features/settings/coordinator/settings_coordinator.dart";
 import "package:chenron/features/settings/state/theme_choice.dart";
 import "package:chenron/locator.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 import "package:flutter/material.dart";
 import "package:signals/signals_flutter.dart";
 import "package:vibe/vibe.dart";
@@ -282,7 +283,7 @@ class _SchemeCell extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 1),
         decoration: BoxDecoration(
           color: color,
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: context.inputRadius,
         ),
       ),
     );

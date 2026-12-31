@@ -11,6 +11,7 @@ import "package:database/database.dart";
 import "package:database/features.dart";
 import "package:flutter/material.dart";
 import "package:signals/signals.dart";
+import "package:vibe/vibe.dart";
 
 class TagManagementSettings extends StatefulWidget {
   const TagManagementSettings({super.key});
@@ -92,13 +93,13 @@ class _TagManagementSettingsState extends State<TagManagementSettings> {
             onPressed: () => Navigator.pop(context),
             child: const Text("Cancel"),
           ),
-          FilledButton(
+          MinorButton(
+            label: "Rename",
             onPressed: () {
               if (formKey.currentState!.validate()) {
                 Navigator.pop(context, controller.text.trim());
               }
             },
-            child: const Text("Rename"),
           ),
         ],
       ),

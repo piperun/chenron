@@ -4,6 +4,7 @@ import "package:flutter/material.dart";
 import "package:chenron/features/create/folder/services/folder_persistence_service.dart";
 import "package:chenron/shared/shortcuts/app_shortcuts.dart";
 import "package:chenron/utils/safe_async.dart";
+import "package:vibe/vibe.dart";
 
 class CreateFolderPage extends StatefulWidget {
   final bool hideAppBar;
@@ -102,11 +103,11 @@ class _CreateFolderPageState extends State<CreateFolderPage> {
                     const Spacer(),
                     Tooltip(
                       message: AppShortcut.save.hint("Save"),
-                      child: FilledButton.icon(
+                      child: MinorButton(
                         key: const Key("create_folder_header_save_button"),
+                        label: "Save",
+                        icon: Icons.save,
                         onPressed: _isFormValid ? _saveFolder : null,
-                        icon: const Icon(Icons.save, size: 18),
-                        label: const Text("Save"),
                       ),
                     ),
                   ],

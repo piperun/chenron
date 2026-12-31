@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
 import "dart:async";
 import "package:chenron/features/create/link/models/link_entry.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 /// Dialog for displaying link validation status details
 class LinkValidationDialog {
@@ -101,7 +102,7 @@ class _ValidationChecks extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: context.cardRadius,
         border: Border.all(
           color: statusColor.withValues(alpha: 0.3),
         ),

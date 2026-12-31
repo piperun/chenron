@@ -1,5 +1,6 @@
 import "package:chenron/shared/constants/color_palette.dart";
 import "package:chenron/shared/dialogs/color_picker.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 import "package:flutter/material.dart";
 
 /// A form-field-style color picker: label on top, tappable preview card below.
@@ -64,7 +65,7 @@ class ColorPickerField extends StatelessWidget {
         Builder(
           builder: (ctx) => InkWell(
             onTap: () => _handleTap(ctx),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: context.cardRadius,
             child: Ink(
               padding:
                   const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -72,7 +73,7 @@ class ColorPickerField extends StatelessWidget {
                 color: theme.colorScheme.surfaceContainerLow,
                 border:
                     Border.all(color: theme.colorScheme.outlineVariant),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: context.cardRadius,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -82,7 +83,7 @@ class ColorPickerField extends StatelessWidget {
                     height: 36,
                     decoration: BoxDecoration(
                       color: displayColor,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: context.buttonRadius,
                       border: Border.all(
                         color: theme.colorScheme.outline
                             .withValues(alpha: 0.15),

@@ -2,13 +2,13 @@ import "package:cache_manager/cache_manager.dart";
 import "package:flutter/material.dart";
 import "package:database/models/item.dart";
 import "package:signals/signals_flutter.dart";
-import "package:vibe/vibe.dart";
 import "package:chenron/locator.dart";
 import "package:chenron/shared/item_display/widgets/viewer_item/item_utils.dart";
 import "package:chenron/shared/item_display/widgets/viewer_item/item_content.dart";
 import "package:chenron/shared/item_display/widgets/viewer_item/viewer_item.dart";
 import "package:chenron/shared/item_display/widgets/viewer_item/components/copy_feedback_mixin.dart";
 import "package:chenron/shared/item_detail/item_detail_dialog.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class UnifiedItem extends StatefulWidget {
   final FolderItem item;
@@ -96,7 +96,7 @@ class _UnifiedItemState extends State<UnifiedItem> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cardRadius = BorderRadius.circular(ShapeTokens.of(context).cardCorner);
+    final cardRadius = context.cardRadius;
     final url = _url;
     final metadata = _metadataSignal;
 
@@ -354,7 +354,7 @@ class _FooterChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
           decoration: BoxDecoration(
             color: theme.colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: context.buttonRadius,
             border: Border.all(color: theme.dividerColor),
           ),
           child: Row(

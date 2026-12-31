@@ -6,6 +6,7 @@ import "package:chenron/shared/item_detail/item_detail_dialog.dart";
 import "package:chenron/shared/utils/time_formatter.dart";
 import "package:chenron/features/settings/coordinator/settings_coordinator.dart";
 import "package:chenron/locator.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 import "package:signals/signals_flutter.dart";
 
 // Meta row with favicon, domain, and time
@@ -60,7 +61,7 @@ class ItemMetaRow extends StatelessWidget {
               child: InkWell(
                 onTap: () => showItemDetailDialog(context,
                     itemId: item.id!, itemType: item.type),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: context.buttonRadius,
                 child: Container(
                   padding: const EdgeInsets.all(2),
                   alignment: Alignment.center,
@@ -89,7 +90,7 @@ class ItemMetaRow extends StatelessWidget {
             child: InkWell(
               onTap: () => showItemDetailDialog(context,
                   itemId: item.id!, itemType: item.type),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: context.buttonRadius,
               child: Container(
                 padding: const EdgeInsets.all(2),
                 alignment: Alignment.center,

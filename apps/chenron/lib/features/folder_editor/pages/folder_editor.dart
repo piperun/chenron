@@ -5,6 +5,7 @@ import "package:chenron/features/folder_editor/notifiers/folder_editor_notifier.
 import "package:chenron/features/folder_editor/widgets/folder_items_section.dart";
 import "package:chenron/shared/shortcuts/app_shortcuts.dart";
 import "package:signals/signals_flutter.dart";
+import "package:vibe/vibe.dart";
 
 /// Page for editing an existing folder
 class FolderEditor extends StatefulWidget {
@@ -128,10 +129,10 @@ class _FolderEditorState extends State<FolderEditor> {
                       const Spacer(),
                       Tooltip(
                         message: AppShortcut.save.hint("Save"),
-                        child: FilledButton.icon(
+                        child: MinorButton(
+                          label: "Save",
+                          icon: Icons.save,
                           onPressed: canSave ? _handleSave : null,
-                          icon: const Icon(Icons.save, size: 18),
-                          label: const Text("Save"),
                         ),
                       ),
                     ],

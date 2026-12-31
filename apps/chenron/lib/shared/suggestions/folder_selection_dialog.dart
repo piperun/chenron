@@ -4,6 +4,7 @@ import "package:chenron/utils/safe_async.dart";
 import "package:database/database.dart";
 import "package:database/features.dart";
 import "package:flutter/material.dart";
+import "package:vibe/vibe.dart";
 
 /// Lists every folder with a checkbox, for browsing and for changing several
 /// at once.
@@ -154,12 +155,12 @@ class _FolderSelectionDialogState extends State<FolderSelectionDialog> {
           onPressed: () => Navigator.pop(context),
           child: const Text("Cancel"),
         ),
-        FilledButton(
+        MinorButton(
+          label: "Done",
           onPressed: () {
             widget.onSelect(_selected.values.toList());
             Navigator.pop(context);
           },
-          child: const Text("Done"),
         ),
       ],
     );

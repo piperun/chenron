@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 /// Shared table cell that displays a list of tags.
 ///
@@ -28,7 +29,7 @@ class TableTagsCell extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           decoration: BoxDecoration(
             color: theme.colorScheme.secondaryContainer,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: context.buttonRadius,
           ),
           child: Text(
             "#$tag",

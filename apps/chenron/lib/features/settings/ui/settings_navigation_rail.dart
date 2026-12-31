@@ -2,6 +2,7 @@ import "package:flutter/material.dart";
 import "package:forrest/forrest.dart";
 
 import "package:chenron/features/settings/models/settings_category.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class SettingsNavigationRail extends StatefulWidget {
   final SettingsCategory selectedCategory;
@@ -179,7 +180,7 @@ class _SettingsBackButton extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: context.cardRadius,
                   ),
                 ),
               ),

@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 /// Shared table cell that displays folder assignments.
 ///
@@ -30,7 +31,7 @@ class TableFoldersCell extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           decoration: BoxDecoration(
             color: theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: context.buttonRadius,
             border: Border.all(
               color: theme.colorScheme.primary.withValues(alpha: 0.3),
             ),

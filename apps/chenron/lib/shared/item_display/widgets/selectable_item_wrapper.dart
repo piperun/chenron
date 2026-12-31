@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class SelectableItemWrapper extends StatelessWidget {
   final bool isDeleteMode;
@@ -34,7 +35,7 @@ class SelectableItemWrapper extends StatelessWidget {
                       color: colorScheme.primary,
                       width: 2,
                     ),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: context.cardRadius,
                   ),
                   alignment: Alignment.topRight,
                   padding: const EdgeInsets.all(8),

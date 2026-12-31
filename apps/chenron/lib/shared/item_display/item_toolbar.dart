@@ -10,6 +10,7 @@ import "package:chenron/shared/item_display/widgets/toolbar/filter_dropdown.dart
 import "package:chenron/shared/item_display/widgets/toolbar/tag_filter_button.dart";
 import "package:chenron/shared/item_display/widgets/toolbar/toolbar_actions.dart";
 import "package:chenron/shared/item_display/widgets/toolbar/display_toggle_popup.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 // Re-export SortMode from SearchFilter for convenience
 export "package:chenron/shared/search/search_filter.dart";
@@ -138,7 +139,7 @@ class ItemToolbar extends StatelessWidget {
             decoration: BoxDecoration(
               color: theme.colorScheme.surfaceContainer,
               border: Border.all(color: theme.dividerColor),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: context.buttonRadius,
             ),
             padding: const EdgeInsets.all(4),
             child: Row(

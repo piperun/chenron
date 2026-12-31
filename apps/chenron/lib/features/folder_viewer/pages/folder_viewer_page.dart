@@ -19,6 +19,7 @@ import "package:chenron/shared/errors/error_snack_bar.dart";
 import "package:chenron/shared/errors/user_error_message.dart";
 import "package:chenron/shared/shortcuts/app_shortcuts.dart";
 import "package:chenron/shared/viewer/item_handler.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class FolderViewerPage extends StatefulWidget {
   final String folderId;
@@ -319,7 +320,7 @@ class _HeaderSkeleton extends StatelessWidget {
                   decoration: BoxDecoration(
                     color:
                         theme.colorScheme.outlineVariant.withValues(alpha: 0.4),
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: context.inputRadius,
                   ),
                 ),
               ),

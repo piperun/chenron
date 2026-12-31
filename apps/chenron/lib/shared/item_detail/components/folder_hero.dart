@@ -5,6 +5,8 @@ import "package:flutter/material.dart";
 import "package:chenron/features/folder_viewer/pages/folder_viewer_page.dart";
 import "package:chenron/shared/item_detail/item_detail_data.dart";
 import "package:chenron/shared/item_detail/components/type_chip.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
+import "package:vibe/vibe.dart";
 
 class FolderHero extends StatelessWidget {
   final ItemDetailData data;
@@ -37,7 +39,7 @@ class FolderHero extends StatelessWidget {
                 height: 20,
                 decoration: BoxDecoration(
                   color: Color(data.color!),
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: context.inputRadius,
                   border: Border.all(
                     color:
                         theme.colorScheme.outline.withValues(alpha: 0.3),
@@ -79,10 +81,10 @@ class FolderHero extends StatelessWidget {
         const SizedBox(height: 16),
 
         // Action button
-        FilledButton.icon(
+        MinorButton(
+          label: "Open Folder",
+          icon: Icons.folder_open,
           onPressed: () => _handleOpenFolder(context),
-          icon: const Icon(Icons.folder_open, size: 16),
-          label: const Text("Open Folder"),
         ),
       ],
     );

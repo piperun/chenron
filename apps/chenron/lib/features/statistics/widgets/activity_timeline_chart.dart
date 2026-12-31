@@ -6,6 +6,7 @@ import "package:vibe/vibe.dart";
 import "package:chenron/features/statistics/widgets/chart_card.dart";
 import "package:chenron/features/statistics/widgets/time_range_selector.dart";
 import "package:chenron/features/statistics/widgets/aggregation_counter.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class ActivityTimelineChart extends StatefulWidget {
   final List<DailyActivityCount> dailyCounts;
@@ -188,7 +189,7 @@ class _ActivityTimelineChartState extends State<ActivityTimelineChart>
             final hsl = HSLColor.fromColor(theme.colorScheme.primary);
             return hsl.withSaturation(0.40).withLightness(0.20).toColor();
           },
-          tooltipBorderRadius: BorderRadius.circular(8),
+          tooltipBorderRadius: context.buttonRadius,
           tooltipPadding:
               const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           getTooltipItem: (group, groupIndex, rod, rodIndex) {
@@ -260,7 +261,7 @@ class _ActivityTimelineChartState extends State<ActivityTimelineChart>
               // animation gap is invisible.
               color: Colors.transparent,
               width: sortedDays.length > 14 ? 8 : 16,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+              borderRadius: context.barRadius,
             ),
           ],
         );
