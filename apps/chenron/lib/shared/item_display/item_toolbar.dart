@@ -62,6 +62,7 @@ class ItemToolbar extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
       decoration: BoxDecoration(
         color: theme.scaffoldBackgroundColor,
@@ -72,94 +73,85 @@ class ItemToolbar extends StatelessWidget {
           ),
         ),
       ),
-      child: Row(
+      // Goes on in a second line where the window is too narrow for one.
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        runSpacing: 8,
         children: [
-          // Search box
-          if (showSearch)
-            LocalSearchBar(
-              filter: searchFilter,
-              hintText: "Search by name, URL, tags...",
-              onSubmitted: onSearchSubmitted,
-            ),
-
-          if (showSearch) const SizedBox(width: 12),
-
-          // Filter dropdown with checkboxes
-          FilterDropdown(
-            selectedTypes: selectedTypes,
-            onFilterChanged: onFilterChanged,
-          ),
-
-          const SizedBox(width: 8),
-
-          // Sort button
-          Builder(
-            builder: (context) => ToolbarButton(
-              label: _getSortLabel(),
-              icon: Icons.sort,
-              onPressed: () => _showSortMenu(context),
-            ),
-          ),
-
-          if (showTagFilterButton) ...[
-            const SizedBox(width: 8),
-            TagFilterButton(
-              includedCount: includedTagNames.length,
-              excludedCount: excludedTagNames.length,
-              onPressed: onTagFilterPressed,
-            ),
-          ],
-
-          // Delete mode button
-          if (onDeleteModeToggled != null) ...[
-            const SizedBox(width: 8),
-            DeleteModeButton(
-              isDeleteMode: isDeleteMode,
-              onToggle: onDeleteModeToggled,
-            ),
-          ],
-
-          const SizedBox(width: 8),
-
-          const DisplayTogglePopup(),
-
-          const SizedBox(width: 8),
-          const Spacer(),
-
-          // Display mode switcher
-          DisplayModeSwitcher(
-            selectedMode: displayMode,
-            onModeChanged: onDisplayModeChanged,
-          ),
-
-          const SizedBox(width: 8),
-
-          // View toggle
-          Container(
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainer,
-              border: Border.all(color: theme.dividerColor),
-              borderRadius: context.buttonRadius,
-            ),
-            padding: const EdgeInsets.all(4),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ViewToggleButton(
-                  icon: Icons.grid_view,
-                  label: "Grid",
-                  isSelected: viewMode == ViewMode.grid,
-                  onPressed: () => onViewModeChanged(ViewMode.grid),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (showSearch)
+                LocalSearchBar(
+                  filter: searchFilter,
+                  hintText: "Search by name, URL, tags...",
+                  onSubmitted: onSearchSubmitted,
                 ),
-                const SizedBox(width: 4),
-                ViewToggleButton(
-                  icon: Icons.list,
-                  label: "List",
-                  isSelected: viewMode == ViewMode.list,
-                  onPressed: () => onViewModeChanged(ViewMode.list),
+              FilterDropdown(
+                selectedTypes: selectedTypes,
+                onFilterChanged: onFilterChanged,
+              ),
+              Builder(
+                builder: (context) => ToolbarButton(
+                  label: _getSortLabel(),
+                  icon: Icons.sort,
+                  onPressed: () => _showSortMenu(context),
                 ),
-              ],
-            ),
+              ),
+              if (showTagFilterButton)
+                TagFilterButton(
+                  includedCount: includedTagNames.length,
+                  excludedCount: excludedTagNames.length,
+                  onPressed: onTagFilterPressed,
+                ),
+              if (onDeleteModeToggled != null)
+                DeleteModeButton(
+                  isDeleteMode: isDeleteMode,
+                  onToggle: onDeleteModeToggled,
+                ),
+              const DisplayTogglePopup(),
+            ],
+          ),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              DisplayModeSwitcher(
+                selectedMode: displayMode,
+                onModeChanged: onDisplayModeChanged,
+              ),
+              Container(
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainer,
+                  border: Border.all(color: theme.dividerColor),
+                  borderRadius: context.buttonRadius,
+                ),
+                padding: const EdgeInsets.all(4),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ViewToggleButton(
+                      icon: Icons.grid_view,
+                      label: "Grid",
+                      isSelected: viewMode == ViewMode.grid,
+                      onPressed: () => onViewModeChanged(ViewMode.grid),
+                    ),
+                    const SizedBox(width: 4),
+                    ViewToggleButton(
+                      icon: Icons.list,
+                      label: "List",
+                      isSelected: viewMode == ViewMode.list,
+                      onPressed: () => onViewModeChanged(ViewMode.list),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),
