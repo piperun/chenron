@@ -1,4 +1,6 @@
 import "package:flutter/material.dart";
+import "package:chenron/shared/item_display/widgets/toolbar/toolbar_button_style.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class SelectModeActionBar extends StatelessWidget {
   final int selectedCount;
@@ -25,14 +27,7 @@ class SelectModeActionBar extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    final outlinedStyle = OutlinedButton.styleFrom(
-      foregroundColor: colorScheme.onSurfaceVariant,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-      ),
-      side: BorderSide(color: theme.dividerColor),
-    );
+    final outlinedStyle = toolbarButtonStyle(context);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
@@ -90,7 +85,7 @@ class SelectModeActionBar extends StatelessWidget {
             style: FilledButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: context.buttonRadius,
               ),
               backgroundColor: colorScheme.error,
               foregroundColor: colorScheme.onError,

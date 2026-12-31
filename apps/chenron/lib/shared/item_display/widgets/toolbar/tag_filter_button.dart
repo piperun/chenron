@@ -1,4 +1,6 @@
 import "package:flutter/material.dart";
+import "package:chenron/shared/item_display/widgets/toolbar/toolbar_button_style.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class TagFilterButton extends StatelessWidget {
   final int includedCount;
@@ -19,31 +21,16 @@ class TagFilterButton extends StatelessWidget {
 
     return OutlinedButton(
       onPressed: onPressed,
-      style: OutlinedButton.styleFrom(
-        foregroundColor: theme.colorScheme.onSurfaceVariant,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
-        side: BorderSide(
-          color: hasFilters ? theme.colorScheme.secondary : theme.dividerColor,
-        ),
+      style: toolbarButtonStyle(
+        context,
+        highlight: hasFilters ? theme.colorScheme.secondary : null,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.local_offer_outlined,
-            size: 16,
-            color: hasFilters ? theme.colorScheme.secondary : null,
-          ),
+          const Icon(Icons.local_offer_outlined, size: 16),
           const SizedBox(width: 8),
-          Text(
-            "Tags",
-            style: TextStyle(
-              color: hasFilters ? theme.colorScheme.secondary : null,
-            ),
-          ),
+          const Text("Tags"),
           if (includedCount > 0 || excludedCount > 0) ...[
             const SizedBox(width: 8),
             Row(
@@ -55,7 +42,7 @@ class TagFilterButton extends StatelessWidget {
                         const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
                       color: theme.colorScheme.tertiary,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: context.buttonRadius,
                     ),
                     child: Text(
                       "+$includedCount",
@@ -74,7 +61,7 @@ class TagFilterButton extends StatelessWidget {
                         const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
                       color: theme.colorScheme.error,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: context.buttonRadius,
                     ),
                     child: Text(
                       "-$excludedCount",

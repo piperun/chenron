@@ -1,4 +1,6 @@
 import "package:flutter/material.dart";
+import "package:chenron/shared/item_display/widgets/toolbar/toolbar_button_style.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 
 class DeleteModeButton extends StatelessWidget {
   final bool isDeleteMode;
@@ -12,9 +14,6 @@ class DeleteModeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
     return OutlinedButton.icon(
       onPressed: onToggle,
       icon: Icon(
@@ -22,17 +21,9 @@ class DeleteModeButton extends StatelessWidget {
         size: 16,
       ),
       label: Text(isDeleteMode ? "Selecting" : "Select"),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: isDeleteMode
-            ? colorScheme.primary
-            : colorScheme.onSurfaceVariant,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
-        side: BorderSide(
-          color: isDeleteMode ? colorScheme.primary : theme.dividerColor,
-        ),
+      style: toolbarButtonStyle(
+        context,
+        highlight: isDeleteMode ? Theme.of(context).colorScheme.primary : null,
       ),
     );
   }
@@ -58,10 +49,10 @@ class ViewToggleButton extends StatelessWidget {
 
     return Material(
       color: isSelected ? theme.colorScheme.primary : Colors.transparent,
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: context.buttonRadius,
       child: InkWell(
         onTap: onPressed,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: context.buttonRadius,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(

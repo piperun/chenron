@@ -1,5 +1,6 @@
 import "package:flutter/material.dart";
 import "package:database/models/item.dart";
+import "package:chenron/shared/item_display/widgets/toolbar/toolbar_button_style.dart";
 
 class FilterDropdown extends StatelessWidget {
   final Set<FolderItemType> selectedTypes;
@@ -31,8 +32,6 @@ class FilterDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return MenuAnchor(
       builder: (context, controller, child) {
         return OutlinedButton.icon(
@@ -45,14 +44,7 @@ class FilterDropdown extends StatelessWidget {
           },
           icon: const Icon(Icons.filter_alt, size: 16),
           label: Text(_getLabel()),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: theme.colorScheme.onSurfaceVariant,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-            side: BorderSide(color: theme.dividerColor),
-          ),
+          style: toolbarButtonStyle(context),
         );
       },
       menuChildren: [

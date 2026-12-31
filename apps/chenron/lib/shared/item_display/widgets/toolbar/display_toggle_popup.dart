@@ -1,5 +1,7 @@
 import "package:chenron/features/settings/coordinator/settings_coordinator.dart";
 import "package:chenron/locator.dart";
+import "package:chenron/shared/item_display/widgets/toolbar/toolbar_button_style.dart";
+import "package:chenron/shared/theme/theme_corners.dart";
 import "package:flutter/material.dart";
 import "package:signals/signals_flutter.dart";
 
@@ -12,10 +14,6 @@ class DisplayTogglePopup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final foreground = _iconOnly
-        ? theme.colorScheme.onSurface
-        : theme.colorScheme.onSurfaceVariant;
     final notifier = locator.get<SettingsCoordinator>().display;
 
     return MenuAnchor(
@@ -29,12 +27,13 @@ class DisplayTogglePopup extends StatelessWidget {
         }
 
         if (_iconOnly) {
+          final foreground = Theme.of(context).colorScheme.onSurface;
           return Material(
             color: foreground.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: context.buttonRadius,
             child: InkWell(
               onTap: toggle,
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: context.buttonRadius,
               child: Padding(
                 padding: const EdgeInsets.all(8),
                 child: Icon(
@@ -49,18 +48,9 @@ class DisplayTogglePopup extends StatelessWidget {
 
         return OutlinedButton.icon(
           onPressed: toggle,
-          icon: Icon(Icons.tune, size: 16, color: foreground),
-          label: Text(
-            "Display",
-            style: TextStyle(color: foreground),
-          ),
-          style: OutlinedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-            side: BorderSide(color: theme.dividerColor),
-          ),
+          icon: const Icon(Icons.tune, size: 16),
+          label: const Text("Display"),
+          style: toolbarButtonStyle(context),
         );
       },
       menuChildren: [
