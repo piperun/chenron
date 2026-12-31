@@ -4,6 +4,7 @@ import "package:database/features.dart";
 import "package:intl/intl.dart";
 import "package:vibe/vibe.dart";
 import "package:chenron/features/statistics/widgets/chart_card.dart";
+import "package:chenron/features/statistics/widgets/chart_tooltip.dart";
 import "package:chenron/features/statistics/widgets/time_range_selector.dart";
 import "package:chenron/features/statistics/widgets/aggregation_counter.dart";
 import "package:chenron/shared/theme/theme_corners.dart";
@@ -113,6 +114,7 @@ class _ActivityTimelineChartState extends State<ActivityTimelineChart>
   }
 
   BarChartData _buildChartData(ThemeData theme, ChartPalette palette) {
+    final tooltip = ChartTooltipStyle.of(context);
     // ChartPalette is a theme-attached extension so each theme picks
     // its own per-entity hues. Default themes get the vivid Material
     // palette via ChartPalette.material; themes like Nier override
@@ -176,24 +178,17 @@ class _ActivityTimelineChartState extends State<ActivityTimelineChart>
             const AxisTitles(sideTitles: SideTitles(showTitles: false)),
       ),
       borderData: FlBorderData(show: false),
-      // Custom tooltip mirroring the GrowthTrendChart styling so all
-      // three statistics charts feel coherent. Without this we got
-      // fl_chart's default (slate-blue bg, white-or-rod-color text) —
-      // and because rod.color is Colors.transparent (for the cyan-flash
-      // fix) the default text was invisible.
+      // fl_chart's default tooltip has text in rod.color, which is
+      // transparent here (for the cyan-flash fix).
       barTouchData: BarTouchData(
         touchTooltipData: BarTouchTooltipData(
           fitInsideHorizontally: true,
           fitInsideVertically: true,
-          getTooltipColor: (_) {
-            final hsl = HSLColor.fromColor(theme.colorScheme.primary);
-            return hsl.withSaturation(0.40).withLightness(0.20).toColor();
-          },
-          tooltipBorderRadius: context.buttonRadius,
-          tooltipPadding:
-              const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          getTooltipColor: (_) => tooltip.background,
+          tooltipBorder: tooltip.border,
+          tooltipBorderRadius: tooltip.borderRadius,
+          tooltipPadding: ChartTooltipStyle.padding,
           getTooltipItem: (group, groupIndex, rod, rodIndex) {
-            final outline = palette.tooltipShadows;
             const labels = <String, String>{
               "link": "Links",
               "document": "Documents",
@@ -206,24 +201,17 @@ class _ActivityTimelineChartState extends State<ActivityTimelineChart>
             for (final entityType in entityColors.keys) {
               final count = dayData[entityType] ?? 0;
               if (count == 0) continue;
-              spans.add(TextSpan(
-                text: "${labels[entityType]}: $count\n",
-                style: TextStyle(
+              spans
+                ..add(const TextSpan(text: "\n"))
+                ..add(tooltip.entry(
+                  "${labels[entityType]}: $count",
                   color: entityColors[entityType],
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12,
-                  shadows: outline,
-                ),
-              ));
+                ));
             }
             return BarTooltipItem(
-              "${dateFormat.format(day)}\n",
-              TextStyle(
-                color: theme.colorScheme.onPrimary,
-                fontWeight: FontWeight.w600,
-                fontSize: 11,
-                shadows: outline,
-              ),
+              dateFormat.format(day),
+              tooltip.title,
+              textAlign: TextAlign.start,
               children: spans,
             );
           },

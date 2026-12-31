@@ -4,10 +4,12 @@ import "package:database/database.dart";
 import "package:intl/intl.dart";
 import "package:vibe/vibe.dart";
 import "package:chenron/features/statistics/widgets/chart_card.dart";
+import "package:chenron/features/statistics/widgets/chart_tooltip.dart";
 import "package:chenron/features/statistics/widgets/time_range_selector.dart";
-import "package:chenron/shared/theme/theme_corners.dart";
 
 class GrowthTrendChart extends StatelessWidget {
+  static const _labels = ["Links", "Documents", "Folders", "Tags"];
+
   final List<Statistic> history;
   final TimeRange timeRange;
   final ValueChanged<TimeRange> onTimeRangeChanged;
@@ -56,6 +58,7 @@ class GrowthTrendChart extends StatelessWidget {
       ..sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
 
     final dateFormat = DateFormat.MMMd();
+    final tooltip = ChartTooltipStyle.of(context);
 
     return LineChartData(
       gridData: FlGridData(
@@ -122,38 +125,24 @@ class GrowthTrendChart extends StatelessWidget {
           // ChartCard border).
           fitInsideHorizontally: true,
           fitInsideVertically: true,
-          // Tooltip BG is a dark, desaturated tint of the theme's
-          // primary color — "barely there" identity, not a neutral
-          // overlay. HSL with lightness ~0.13 + saturation ~0.4 gives a
-          // dark surface that hints at the app's hue without competing
-          // with the series colors painted on top of it.
-          getTooltipColor: (_) {
-            final hsl = HSLColor.fromColor(theme.colorScheme.primary);
-            return hsl.withSaturation(0.40).withLightness(0.20).toColor();
-          },
-          tooltipBorderRadius: context.buttonRadius,
-          tooltipPadding:
-              const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          getTooltipItems: (touchedSpots) {
-            // Dark text-shadow outline lets the original series colors
-            // (1:1 with the lines on the chart) stay vivid without being
-            // swallowed by darker background tones — works for purple
-            // against a near-black tooltip just as well as for blue
-            // against a lighter inverseSurface in dark mode.
-            final outline = palette.tooltipShadows;
-            return touchedSpots.map((spot) {
-              final labels = ["Links", "Documents", "Folders", "Tags"];
-              return LineTooltipItem(
-                "${labels[spot.barIndex]}: ${spot.y.toInt()}",
-                TextStyle(
-                  color: spot.bar.color,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12,
-                  shadows: outline,
-                ),
-              );
-            }).toList();
-          },
+          getTooltipColor: (_) => tooltip.background,
+          tooltipBorder: tooltip.border,
+          tooltipBorderRadius: tooltip.borderRadius,
+          tooltipPadding: ChartTooltipStyle.padding,
+          getTooltipItems: (touchedSpots) => [
+            for (final spot in touchedSpots)
+              LineTooltipItem(
+                "",
+                tooltip.title,
+                textAlign: TextAlign.start,
+                children: [
+                  tooltip.entry(
+                    "${_labels[spot.barIndex]}: ${spot.y.toInt()}",
+                    color: spot.bar.color,
+                  ),
+                ],
+              ),
+          ],
         ),
       ),
     );

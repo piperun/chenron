@@ -3,6 +3,7 @@ import "package:material_ui/material_ui.dart";
 import "package:database/features.dart";
 import "package:vibe/vibe.dart";
 import "package:chenron/features/statistics/widgets/chart_card.dart";
+import "package:chenron/features/statistics/widgets/chart_tooltip.dart";
 import "package:chenron/features/statistics/widgets/aggregation_counter.dart";
 import "package:chenron/shared/theme/theme_corners.dart";
 
@@ -96,6 +97,7 @@ class _FolderCompositionChartState extends State<FolderCompositionChart>
     ChartPalette palette,
     List<_FolderData> folders,
   ) {
+    final tooltip = ChartTooltipStyle.of(context);
     final colors = widget.typeColors ?? {
       "link": palette.links,
       "document": palette.documents,
@@ -148,23 +150,15 @@ class _FolderCompositionChartState extends State<FolderCompositionChart>
             const AxisTitles(sideTitles: SideTitles(showTitles: false)),
       ),
       borderData: FlBorderData(show: false),
-      // Tooltip styled to match GrowthTrendChart / ActivityTimelineChart.
-      // Without an explicit BarTouchData here fl_chart shows its default
-      // slate-blue tooltip — visually inconsistent with the rest of the
-      // page and themed for no theme in particular.
       barTouchData: BarTouchData(
         touchTooltipData: BarTouchTooltipData(
           fitInsideHorizontally: true,
           fitInsideVertically: true,
-          getTooltipColor: (_) {
-            final hsl = HSLColor.fromColor(theme.colorScheme.primary);
-            return hsl.withSaturation(0.40).withLightness(0.20).toColor();
-          },
-          tooltipBorderRadius: context.buttonRadius,
-          tooltipPadding:
-              const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          getTooltipColor: (_) => tooltip.background,
+          tooltipBorder: tooltip.border,
+          tooltipBorderRadius: tooltip.borderRadius,
+          tooltipPadding: ChartTooltipStyle.padding,
           getTooltipItem: (group, groupIndex, rod, rodIndex) {
-            final outline = palette.tooltipShadows;
             const labels = <String, String>{
               "link": "Links",
               "document": "Documents",
@@ -175,24 +169,17 @@ class _FolderCompositionChartState extends State<FolderCompositionChart>
             for (final type in colors.keys) {
               final count = folder.typeCounts[type] ?? 0;
               if (count == 0) continue;
-              spans.add(TextSpan(
-                text: "${labels[type]}: $count\n",
-                style: TextStyle(
+              spans
+                ..add(const TextSpan(text: "\n"))
+                ..add(tooltip.entry(
+                  "${labels[type]}: $count",
                   color: colors[type],
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12,
-                  shadows: outline,
-                ),
-              ));
+                ));
             }
             return BarTooltipItem(
-              "${folder.title}\n",
-              TextStyle(
-                color: theme.colorScheme.onPrimary,
-                fontWeight: FontWeight.w600,
-                fontSize: 11,
-                shadows: outline,
-              ),
+              folder.title,
+              tooltip.title,
+              textAlign: TextAlign.start,
               children: spans,
             );
           },
