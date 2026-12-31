@@ -5,8 +5,10 @@ import "package:database/database.dart";
 import "package:database/features.dart";
 import "package:chenron/locator.dart";
 import "package:chenron/utils/safe_async.dart";
+import "package:forrest/forrest.dart";
 import "package:signals/signals.dart";
 
+import "package:chenron/features/shell/models/folder_tree.dart";
 import "package:chenron/features/shell/ui/sections/navigation_section.dart";
 import "package:chenron/features/shell/ui/widgets/rail_header.dart";
 import "package:chenron/features/shell/ui/widgets/rail_quota_bar.dart";
@@ -20,7 +22,8 @@ import "package:chenron/features/shell/ui/widgets/rail_bottom_section.dart";
 /// Supports both extended (280px) and collapsed (72px) states.
 /// Feature flags control visibility of sync-related and premium features.
 class FoldersNavigationRail extends StatefulWidget {
-  final String? selectedFolderId;
+  /// Which folders show the folders in them.
+  final TreeController<FolderPath> openFolders;
   final void Function(String folderId) onFolderSelected;
   final bool isExtended;
   final VoidCallback onToggleExtended;
@@ -35,7 +38,7 @@ class FoldersNavigationRail extends StatefulWidget {
 
   const FoldersNavigationRail({
     super.key,
-    required this.selectedFolderId,
+    required this.openFolders,
     required this.onFolderSelected,
     required this.isExtended,
     required this.onToggleExtended,
@@ -63,8 +66,12 @@ class _FoldersNavigationRailState extends State<FoldersNavigationRail> {
   // hides badges when the count is 0).
   Map<String, Map<FolderItemType, int>> _countsById =
       const <String, Map<FolderItemType, int>>{};
+  // Null until known. The rail waits for it, so that folders don't jump
+  // from a flat list to their place in the tree.
+  Map<String, List<String>>? _subfolderIds;
   bool _isLoading = true;
   StreamSubscription<List<Folder>>? _foldersSubscription;
+  StreamSubscription<Map<String, List<String>>>? _subfoldersSubscription;
   StreamSubscription<List<FolderItemCounts>>? _countsSubscription;
 
   @override
@@ -76,6 +83,7 @@ class _FoldersNavigationRailState extends State<FoldersNavigationRail> {
   @override
   void dispose() {
     unawaited(_foldersSubscription?.cancel());
+    unawaited(_subfoldersSubscription?.cancel());
     unawaited(_countsSubscription?.cancel());
     super.dispose();
   }
@@ -113,6 +121,17 @@ class _FoldersNavigationRailState extends State<FoldersNavigationRail> {
       },
     );
 
+    _subfoldersSubscription = safeWatch<Map<String, List<String>>>(
+      appDb.watchSubfolderIds(),
+      tag: "FoldersNavigationRail.subfolders",
+      onData: (subfolderIds) {
+        if (mounted) setState(() => _subfolderIds = subfolderIds);
+      },
+      onUiError: (_) {
+        if (mounted) setState(() => _subfolderIds ??= const {});
+      },
+    );
+
     // Slow path: per-type counts. Joins folders × items with a
     // GROUP BY aggregate — heavier, but its result is only used to
     // populate the badges. Coming in after the titles already
@@ -131,27 +150,6 @@ class _FoldersNavigationRailState extends State<FoldersNavigationRail> {
         }
       },
     );
-  }
-
-  /// Project the current `_folderRows` + `_countsById` snapshot into
-  /// the `List<FolderItemCounts>` shape `FolderList` consumes. Folders
-  /// whose counts haven't arrived yet get an empty `counts` map; the
-  /// row builder already hides badges for zero counts, so the visual
-  /// is "titles only" → "titles + badges" as the count stream catches
-  /// up.
-  List<FolderItemCounts> _displayFolders() {
-    return <FolderItemCounts>[
-      for (final folder in _folderRows)
-        FolderItemCounts(
-          id: folder.id,
-          title: folder.title,
-          description: folder.description,
-          color: folder.color,
-          createdAt: folder.createdAt,
-          updatedAt: folder.updatedAt,
-          counts: _countsById[folder.id] ?? const <FolderItemType, int>{},
-        ),
-    ];
   }
 
   @override
@@ -189,11 +187,14 @@ class _FoldersNavigationRailState extends State<FoldersNavigationRail> {
             ),
             Expanded(
               child: FolderList(
-                isLoading: _isLoading,
-                folders: _displayFolders(),
+                isLoading: _isLoading || _subfolderIds == null,
+                folders: _folderRows,
+                subfolderIds: _subfolderIds ?? const {},
+                counts: _countsById,
                 filterTerm: _filterTerm,
+                controller: widget.openFolders,
                 isExtended: widget.isExtended,
-                selectedFolderId: widget.selectedFolderId,
+                onToggleExtended: widget.onToggleExtended,
                 onFolderSelected: widget.onFolderSelected,
               ),
             ),

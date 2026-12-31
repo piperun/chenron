@@ -2,6 +2,7 @@ import "package:material_ui/material_ui.dart";
 import "package:forrest/forrest.dart";
 
 import "package:chenron/features/settings/models/settings_category.dart";
+import "package:chenron/shared/navigation/rail_compact_behavior.dart";
 import "package:chenron/shared/theme/theme_corners.dart";
 
 class SettingsNavigationRail extends StatefulWidget {
@@ -26,7 +27,7 @@ class SettingsNavigationRail extends StatefulWidget {
 
 class _SettingsNavigationRailState extends State<SettingsNavigationRail> {
   late final TreeController<SettingsCategory> _treeController;
-  late final _SettingsTreeCompactBehavior _compactBehavior;
+  late final RailCompactBehavior _compactBehavior;
 
   @override
   void initState() {
@@ -37,7 +38,7 @@ class _SettingsNavigationRailState extends State<SettingsNavigationRail> {
           ? const <SettingsCategory>[]
           : <SettingsCategory>[parent],
     );
-    _compactBehavior = _SettingsTreeCompactBehavior(
+    _compactBehavior = RailCompactBehavior(
       isCompact: !widget.isExtended,
       onToggle: widget.onToggleExtended,
     );
@@ -92,31 +93,6 @@ class _SettingsNavigationRailState extends State<SettingsNavigationRail> {
       ),
     );
   }
-}
-
-final class _SettingsTreeCompactBehavior extends TreeCompactBehavior {
-  _SettingsTreeCompactBehavior({
-    required bool isCompact,
-    required VoidCallback onToggle,
-  })  : _isCompact = isCompact,
-        _onToggle = onToggle;
-
-  bool _isCompact;
-  VoidCallback _onToggle;
-
-  @override
-  bool get isCompact => _isCompact;
-
-  void update({
-    required bool isCompact,
-    required VoidCallback onToggle,
-  }) {
-    _isCompact = isCompact;
-    _onToggle = onToggle;
-  }
-
-  @override
-  void toggle() => _onToggle();
 }
 
 class _SettingsHeader extends StatelessWidget {

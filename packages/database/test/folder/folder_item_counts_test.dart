@@ -1,6 +1,8 @@
 import "package:database/database.dart";
 import "package:database/src/features/folder/counts.dart";
 import "package:database/src/features/folder/create.dart";
+import "package:database/src/features/folder/item_membership.dart";
+import "package:database/src/features/link/create.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:chenron_mockups/chenron_mockups.dart";
 
@@ -176,6 +178,50 @@ void main() {
       expect(byTitle["Second Batch"]!.countOf(FolderItemType.link), 2);
 
       await sub.cancel();
+    });
+  });
+
+  group("watchSubfolderIds", () {
+    Future<String> addFolder(String title) async =>
+        (await database.createFolder(
+          folderInfo: FolderDraft(title: title, description: ""),
+        ))
+            .folderId;
+
+    Future<void> put(String id, FolderItemType type, {required String into}) =>
+        database.addItemToFolder(itemId: id, folderId: into, type: type);
+
+    test("lists the folders in each folder and nothing else", () async {
+      final code = await addFolder("Programming");
+      final dart = await addFolder("Dart code");
+      final rust = await addFolder("Rust code");
+      final link = await database.createLink(link: "https://example.com");
+      await put(dart, FolderItemType.folder, into: code);
+      await put(link.linkId, FolderItemType.link, into: code);
+      await put(rust, FolderItemType.folder, into: code);
+      await put(rust, FolderItemType.folder, into: dart);
+
+      expect(await database.watchSubfolderIds().first, {
+        code: [dart, rust],
+        dart: [rust],
+      });
+    });
+
+    test("emits again when a folder is put into another", () async {
+      final code = await addFolder("Programming");
+      final dart = await addFolder("Dart code");
+      final emitted = expectLater(
+        database.watchSubfolderIds(),
+        emitsInOrder([
+          isEmpty,
+          {
+            code: [dart],
+          },
+        ]),
+      );
+      await pumpEventQueue();
+      await put(dart, FolderItemType.folder, into: code);
+      await emitted;
     });
   });
 }

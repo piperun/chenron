@@ -82,4 +82,24 @@ GROUP BY f.id
           .toList();
     });
   }
+
+  /// Watch which folders are inside which, as the ids of the direct
+  /// subfolders keyed by the id of the folder they are in.
+  ///
+  /// A folder can be in several folders, and folders can contain each other.
+  Stream<Map<String, List<String>>> watchSubfolderIds() {
+    final query = selectOnly(items)
+      ..addColumns([items.folderId, items.itemId])
+      ..where(items.typeId.equalsValue(FolderItemType.folder))
+      ..orderBy([OrderingTerm.asc(items.rowId)]);
+    return query.watch().map((rows) {
+      final subfolderIds = <String, List<String>>{};
+      for (final row in rows) {
+        subfolderIds
+            .putIfAbsent(row.read(items.folderId)!, () => [])
+            .add(row.read(items.itemId)!);
+      }
+      return subfolderIds;
+    });
+  }
 }

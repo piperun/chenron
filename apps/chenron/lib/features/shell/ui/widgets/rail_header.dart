@@ -1,7 +1,7 @@
 import "package:material_ui/material_ui.dart";
+import "package:mood_ui/mood_ui.dart";
 import "package:vibe/vibe.dart";
 
-import "package:chenron/components/floating_label.dart";
 import "package:chenron/features/shell/ui/sections/navigation_section.dart";
 import "package:chenron/shared/theme/theme_corners.dart";
 
@@ -82,12 +82,10 @@ class RailHeader extends StatelessWidget {
                   ],
                 )
               else
-                FloatingLabel(
-                  label: "Expand",
-                  child: IconButton(
-                    icon: const Icon(Icons.menu),
-                    onPressed: onToggleExtended,
-                  ),
+                IconButton(
+                  icon: const Icon(Icons.menu),
+                  onPressed: onToggleExtended,
+                  tooltip: "Expand",
                 ),
             ],
           );
@@ -223,8 +221,10 @@ class _SectionDestination extends StatelessWidget {
     );
 
     if (!showLabel) {
-      destination = FloatingLabel(
-        label: section.label,
+      destination = MoodTooltip(
+        message: section.label,
+        // The icon has no name of its own.
+        excludeFromSemantics: false,
         child: destination,
       );
     }

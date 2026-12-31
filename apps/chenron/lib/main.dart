@@ -23,6 +23,10 @@ import "package:app_logger/app_logger.dart";
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Starts telling the keyboard from the mouse, so that only the keyboard
+  // marks what has the focus.
+  LastInput.instance;
+
   // Read cached preferences before any heavy setup so the first frame
   // renders with the correct theme and the database opens from the
   // right location.

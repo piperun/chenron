@@ -24,7 +24,7 @@ void main() {
       expect(FolderItemType.document.colorOf(theme),
           theme.colorScheme.tertiary);
       expect(FolderItemType.folder.colorOf(theme),
-          theme.colorScheme.secondary);
+          theme.colorScheme.onSurfaceVariant);
     });
   });
 

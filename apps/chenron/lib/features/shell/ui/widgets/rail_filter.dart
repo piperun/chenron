@@ -1,5 +1,4 @@
 import "package:material_ui/material_ui.dart";
-import "package:chenron/components/floating_label.dart";
 import "package:chenron/shared/theme/theme_corners.dart";
 
 class RailFilter extends StatefulWidget {
@@ -93,12 +92,10 @@ class _RailFilterState extends State<RailFilter> {
           onFilterChanged: widget.onFilterChanged,
           onClose: _closeOverlay,
         ),
-        child: FloatingLabel(
-          label: "Filter folders",
-          child: IconButton(
-            icon: const Icon(Icons.filter_list, size: 20),
-            onPressed: _handleToggleOverlay,
-          ),
+        child: IconButton(
+          icon: const Icon(Icons.filter_list, size: 20),
+          onPressed: _handleToggleOverlay,
+          tooltip: "Filter folders",
         ),
       ),
     );

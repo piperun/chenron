@@ -25,7 +25,7 @@ extension FolderItemTypeUi on FolderItemType {
   Color colorOf(ThemeData theme) => switch (this) {
         FolderItemType.link => theme.colorScheme.primary,
         FolderItemType.document => theme.colorScheme.tertiary,
-        FolderItemType.folder => theme.colorScheme.secondary,
+        FolderItemType.folder => theme.colorScheme.onSurfaceVariant,
       };
 }
 

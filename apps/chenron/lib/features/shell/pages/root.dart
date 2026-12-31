@@ -5,6 +5,7 @@ import "package:chenron/shared/search/search_filter.dart";
 import "package:chenron/features/shell/widgets/add_item_modal.dart";
 import "package:chenron/features/shell/ui/sections/navigation_section.dart";
 import "package:chenron/features/shell/ui/sections/appbar_section.dart";
+import "package:chenron/features/shell/models/folder_tree.dart";
 import "package:chenron/features/shell/ui/folders_navigation_rail.dart";
 import "package:chenron/features/shell/ui/shell_app_bar.dart";
 import "package:database/database.dart";
@@ -19,6 +20,7 @@ import "package:chenron/shared/shortcuts/app_shortcuts.dart";
 import "package:chenron/shared/viewer/item_handler.dart";
 import "package:app_logger/app_logger.dart";
 import "package:database/features.dart";
+import "package:forrest/forrest.dart";
 import "package:signals/signals.dart";
 
 /// Global signal for the main search filter, accessible from anywhere
@@ -35,7 +37,8 @@ class _RootPageState extends State<RootPage> {
   AppPage _currentPage = AppPage.statistics;
   AppPage? _previousPage;
   bool _isExtended = true;
-  String? _selectedFolderId;
+  // Kept here because the rail is gone while the settings are open.
+  final _openFolders = TreeController<FolderPath>();
   NavigationSection _currentSection = NavigationSection.viewer;
   SettingsCategory _settingsCategory = SettingsCategory.defaultSelection;
   late final SearchFilter _searchFilter;
@@ -78,6 +81,7 @@ class _RootPageState extends State<RootPage> {
     _disposeActivityLogRequestEffect();
     globalSearchFilterSignal.value = null;
     _searchFilter.dispose();
+    _openFolders.dispose();
     super.dispose();
   }
 
@@ -224,7 +228,7 @@ class _RootPageState extends State<RootPage> {
               )
             else
               FoldersNavigationRail(
-                selectedFolderId: _selectedFolderId,
+                openFolders: _openFolders,
                 onFolderSelected: _handleFolderSelected,
                 isExtended: _isExtended,
                 onToggleExtended: () =>
@@ -233,7 +237,6 @@ class _RootPageState extends State<RootPage> {
                 currentSection: _currentSection,
                 onSectionSelected: _handleSectionSelected,
               ),
-            const VerticalDivider(thickness: 1, width: 1),
             Expanded(
               child: AnimatedSwitcher(
                 duration: kDefaultAnimationDuration,
