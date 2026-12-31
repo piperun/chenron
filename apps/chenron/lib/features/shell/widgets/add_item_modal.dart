@@ -57,13 +57,14 @@ class _AddItemModalState extends State<AddItemModal> {
       medium: hasType ? 700.0 : 500.0,
       expanded: hasType ? 900.0 : 500.0,
     );
-    final double modalHeight = responsiveValue(
-      sizeClass,
-      compact: hasType ? screenSize.height * 0.9 : screenSize.height * 0.6,
-      // The type selector needs ~482px; 500 fits it with margin (480 clipped
-      // it by 2px on non-compact windows).
-      medium: hasType ? screenSize.height * 0.85 : 500.0,
-    );
+    // The type selector is as high as its content.
+    final double? modalHeight = hasType
+        ? responsiveValue(
+            sizeClass,
+            compact: screenSize.height * 0.9,
+            medium: screenSize.height * 0.85,
+          )
+        : null;
 
     return Dialog(
       shape: RoundedRectangleBorder(
@@ -145,33 +146,35 @@ class _TypeSelectorView extends StatelessWidget {
           ),
         ),
 
-        // Type cards
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Column(
-            children: [
-              _TypeCard(
-                icon: Icons.link,
-                title: "Link",
-                subtitle: "Add a link or bookmark",
-                shortcut: AppShortcut.newLink,
-                onTap: () => onTypeSelected(FolderItemType.link),
-              ),
-              const SizedBox(height: 12),
-              _TypeCard(
-                icon: Icons.folder_outlined,
-                title: "Folder",
-                subtitle: "Create a new folder",
-                onTap: () => onTypeSelected(FolderItemType.folder),
-              ),
-              const SizedBox(height: 12),
-              _TypeCard(
-                icon: Icons.description_outlined,
-                title: "Document",
-                subtitle: "Upload a document",
-                onTap: () => onTypeSelected(FolderItemType.document),
-              ),
-            ],
+        // Type cards, which scroll in windows too low for all of them
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0),
+            child: Column(
+              children: [
+                _TypeCard(
+                  icon: Icons.link,
+                  title: "Link",
+                  subtitle: "Add a link or bookmark",
+                  shortcut: AppShortcut.newLink,
+                  onTap: () => onTypeSelected(FolderItemType.link),
+                ),
+                const SizedBox(height: 12),
+                _TypeCard(
+                  icon: Icons.folder_outlined,
+                  title: "Folder",
+                  subtitle: "Create a new folder",
+                  onTap: () => onTypeSelected(FolderItemType.folder),
+                ),
+                const SizedBox(height: 12),
+                _TypeCard(
+                  icon: Icons.description_outlined,
+                  title: "Document",
+                  subtitle: "Upload a document",
+                  onTap: () => onTypeSelected(FolderItemType.document),
+                ),
+              ],
+            ),
           ),
         ),
 

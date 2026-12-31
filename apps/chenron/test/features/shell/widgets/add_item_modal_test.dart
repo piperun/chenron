@@ -24,11 +24,10 @@ void main() {
     );
   }
 
-  /// Opens the AddItemModal in a tall viewport so the type-selector modal
-  /// fits comfortably.
   Future<void> openModal(WidgetTester tester,
-      {ValueChanged<FolderItemType>? onTypeSelected}) async {
-    tester.view.physicalSize = const Size(600, 1000);
+      {ValueChanged<FolderItemType>? onTypeSelected,
+      Size window = const Size(600, 1000)}) async {
+    tester.view.physicalSize = window;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() {
       tester.view.resetPhysicalSize();
@@ -83,6 +82,41 @@ void main() {
 
       expect(find.byIcon(Icons.arrow_forward_ios), findsNWidgets(3));
     });
+  });
+
+  group("AddItemModal size", () {
+    testWidgets("fits its content instead of the window", (tester) async {
+      await openModal(tester, window: const Size(560, 1400));
+
+      final cancel = tester.getRect(find.widgetWithText(TextButton, "Cancel"));
+      final modal = tester.getRect(find.descendant(
+        of: find.byType(Dialog),
+        matching: find.byType(Material),
+      ).first);
+      expect(modal.bottom - cancel.bottom, lessThan(24));
+    });
+
+    for (final window in const [
+      Size(560, 680),
+      Size(360, 420),
+      Size(1024, 400),
+      Size(1024, 300),
+    ]) {
+      testWidgets("everything can be reached in a window of $window",
+          (tester) async {
+        final chosen = <FolderItemType>[];
+        await openModal(tester, onTypeSelected: chosen.add, window: window);
+
+        expect(tester.takeException(), isNull);
+        expect(find.text("Create New").hitTestable(), findsOneWidget);
+        expect(find.text("Cancel").hitTestable(), findsOneWidget);
+        await tester.ensureVisible(find.text("Document"));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text("Document"));
+        await tester.pumpAndSettle();
+        expect(chosen, [FolderItemType.document]);
+      });
+    }
   });
 
   group("AddItemModal type selector with callback", () {
