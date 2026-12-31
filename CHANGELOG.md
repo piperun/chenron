@@ -2,6 +2,37 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [v1.18.0](https://github.com/piperun/chenron-flutter/compare/ee312a11e4faa2e9616609a618b6ad86e673d7fe..v1.18.0) - 2026-12-31
+#### Features
+- (**database**) rank tag and folder suggestions - ([ee312a1](https://github.com/piperun/chenron-flutter/commit/ee312a11e4faa2e9616609a618b6ad86e673d7fe)) - [@piperun](https://github.com/piperun)
+- (**search**) use dashpub's search field in the app bar - ([561fff8](https://github.com/piperun/chenron-flutter/commit/561fff8e0dcdf6c23f59a1d55147a0ab696a4168)) - [@piperun](https://github.com/piperun)
+- (**settings**) lay out all settings pages the same way - ([2401a7b](https://github.com/piperun/chenron-flutter/commit/2401a7b9d403d44229b6f1e655556f09ff01566b)) - [@piperun](https://github.com/piperun)
+- (**shell**) show folders in folders in the sidebar - ([512fd74](https://github.com/piperun/chenron-flutter/commit/512fd7456cd2b9bcf9073b5c5b594f3e6b1856e9)) - [@piperun](https://github.com/piperun)
+- change the keyboard shortcuts in the settings - ([7625193](https://github.com/piperun/chenron-flutter/commit/7625193ba2eaec7dced349afc5e3ad80d4b329fc)) - [@piperun](https://github.com/piperun)
+- save pages from the browser - ([431fed0](https://github.com/piperun/chenron-flutter/commit/431fed0d8eb08e5c27cddd8e0880f33a12676b73)) - [@piperun](https://github.com/piperun)
+- add keyboard shortcuts for new link, search and save - ([447e9a1](https://github.com/piperun/chenron-flutter/commit/447e9a101090fd9c7330fcbe16c000d946faacac)) - [@piperun](https://github.com/piperun)
+- suggest tags and folders while typing - ([12bc4e0](https://github.com/piperun/chenron-flutter/commit/12bc4e0bf0ba3990b9fa51a45fe43b081025dd27)) - [@piperun](https://github.com/piperun)
+#### Bug Fixes
+- (**chenron**) make toolbar buttons readable in the Nier theme - ([f5dca2a](https://github.com/piperun/chenron-flutter/commit/f5dca2a5e9d59d57b502fa31b348f5162e46a74d)) - [@piperun](https://github.com/piperun)
+- (**create**) save links into the folders chosen per link - ([3028a89](https://github.com/piperun/chenron-flutter/commit/3028a89d4c0e979d376ebc0520715e5a3f953f03)) - [@piperun](https://github.com/piperun)
+- (**create**) keep the fragment of a pasted URL - ([d1a8338](https://github.com/piperun/chenron-flutter/commit/d1a8338d241941fe33814229e9be50ffd59c8bff)) - [@piperun](https://github.com/piperun)
+- (**search**) make Enter and the arrow keys reliable - ([27aa897](https://github.com/piperun/chenron-flutter/commit/27aa897bda709784bfb772a4b794ab5267414d4e)) - [@piperun](https://github.com/piperun)
+- (**shell**) make the "Create New" dialog fit small windows - ([0c021bb](https://github.com/piperun/chenron-flutter/commit/0c021bb3b2a46cda7224cc2355e531e85e163168)) - [@piperun](https://github.com/piperun)
+- (**shell**) remove dead ends and label icon buttons - ([befb32d](https://github.com/piperun/chenron-flutter/commit/befb32d1d4d1bdc0e28dc8fd4ed822c0cc69c06b)) - [@piperun](https://github.com/piperun)
+- (**statistics**) make chart colors visible in light Nier - ([ab15101](https://github.com/piperun/chenron-flutter/commit/ab151011d86c4e2b79ed461a1c296ec1528e0c8a)) - [@piperun](https://github.com/piperun)
+- (**statistics**) make chart tooltips readable in every theme - ([1cd689b](https://github.com/piperun/chenron-flutter/commit/1cd689b9fb01ea3f4cccdc8587b7964e08c284e0)) - [@piperun](https://github.com/piperun)
+- (**viewer**) keep caller-owned selections usable after disposal - ([5556720](https://github.com/piperun/chenron-flutter/commit/5556720f08cda1ebe49c2ea57c97313e6f744f65)) - [@piperun](https://github.com/piperun)
+- (**viewer**) keep the whole toolbar in narrow windows - ([574c8cb](https://github.com/piperun/chenron-flutter/commit/574c8cbb52690d927df97eaadc1f8536fe93a1f4)) - [@piperun](https://github.com/piperun)
+- don't lose the answer to a refused browser request - ([77fda5e](https://github.com/piperun/chenron-flutter/commit/77fda5e54fb90e5eab37842532ea6dbe61777d2f)) - [@piperun](https://github.com/piperun)
+- include the browser extension's manifest and page - ([f26ce52](https://github.com/piperun/chenron-flutter/commit/f26ce5258b79c77ce513862a0e3da8cf1593fcb5)) - [@piperun](https://github.com/piperun)
+- make the archive switches work - ([a30ab0f](https://github.com/piperun/chenron-flutter/commit/a30ab0fa0148a3094a9945dd51bde2c7fb5c8c9a)) - [@piperun](https://github.com/piperun)
+#### Refactoring
+- (**chenron**) move to the current dashpub packages - ([d801bb9](https://github.com/piperun/chenron-flutter/commit/d801bb97205d49b069f41942aa928d4c44d5fc0c)) - [@piperun](https://github.com/piperun)
+- (**chenron**) remove widgets nothing uses any more - ([5588ecf](https://github.com/piperun/chenron-flutter/commit/5588ecfe601a1c5a96805ba89b36f12d9aeddce2)) - [@piperun](https://github.com/piperun)
+- (**chenron**) remove the item list that catalog replaced - ([e4c9461](https://github.com/piperun/chenron-flutter/commit/e4c94614076428425cc5345e9d6f0bfc2fd69c49)) - [@piperun](https://github.com/piperun)
+
+- - -
+
 ## [v1.17.2](https://github.com/piperun/chenron-flutter/compare/cae5e6f15a7f894e1846d8fc9362f7c21b47ce37..v1.17.2) - 2026-09-08
 #### Bug Fixes
 - update shared log filter appearance - ([cae5e6f](https://github.com/piperun/chenron-flutter/commit/cae5e6f15a7f894e1846d8fc9362f7c21b47ce37)) - [@piperun](https://github.com/piperun)
