@@ -85,7 +85,7 @@ class SearchFilter {
 
   /// Filter items by search query, type, and tags
   ///
-  /// This is the core filtering logic extracted from FilterableItemDisplay.
+  /// This is the core filtering logic.
   /// The query is parsed for tag patterns (#tag, -#tag) which are combined
   /// with persistent tags from includedTags/excludedTags parameters.
   List<FolderItem> filterItems({

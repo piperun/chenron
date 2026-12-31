@@ -41,7 +41,7 @@ void main() {
   setUpAll(() {
     installFakePathProvider();
     installTestLogger();
-    // FolderViewerPage now renders FilterableItemDisplay immediately
+    // FolderViewerPage now renders PagedViewerDisplay immediately
     // (no more full-page loading-spinner gate), so its initState
     // reaches DisplayModePreference.getDisplayMode which reads
     // SharedPreferences. Stub it out so the async load doesn't
