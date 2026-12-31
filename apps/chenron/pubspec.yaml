@@ -33,7 +33,7 @@ dependencies:
     git:
       url: https://codeberg.org/0xdev/dashpub
       path: packages/log_view
-      ref: 282cddc27ba0ed48ddcd14636a98c6938d1fc8a2
+      ref: 7f2d040740787089228da23b58dc3bff77fd35d5
   flutter:
     sdk: flutter
 
@@ -43,7 +43,7 @@ dependencies:
     git:
       url: https://codeberg.org/0xdev/dashpub
       path: packages/catalog
-      ref: 282cddc27ba0ed48ddcd14636a98c6938d1fc8a2
+      ref: 7f2d040740787089228da23b58dc3bff77fd35d5
   collection: any
   cupertino_icons: ^1.0.6
   drift: ^2.26.0
@@ -52,7 +52,7 @@ dependencies:
     git:
       url: https://codeberg.org/0xdev/dashpub
       path: packages/forrest
-      ref: 282cddc27ba0ed48ddcd14636a98c6938d1fc8a2
+      ref: 7f2d040740787089228da23b58dc3bff77fd35d5
   file_picker: ^11.0.2
   fl_chart: ^1.1.1
   flex_color_scheme: ^9.0.0
@@ -71,12 +71,12 @@ dependencies:
     git:
       url: https://codeberg.org/0xdev/dashpub
       path: packages/mood_ui
-      ref: 282cddc27ba0ed48ddcd14636a98c6938d1fc8a2
+      ref: 7f2d040740787089228da23b58dc3bff77fd35d5
   page_layout:
     git:
       url: https://codeberg.org/0xdev/dashpub
       path: packages/page_layout
-      ref: 282cddc27ba0ed48ddcd14636a98c6938d1fc8a2
+      ref: 7f2d040740787089228da23b58dc3bff77fd35d5
   path: ^1.9.0
   path_provider: ^2.1.4
   rxdart: ^0.28.0
@@ -101,7 +101,7 @@ dependencies:
     git:
       url: https://codeberg.org/0xdev/dashpub
       path: packages/vibe
-      ref: 282cddc27ba0ed48ddcd14636a98c6938d1fc8a2
+      ref: 7f2d040740787089228da23b58dc3bff77fd35d5
   web_archiver: any
 dev_dependencies:
   drift_dev: ^2.20.0
@@ -112,7 +112,7 @@ dev_dependencies:
     git:
       url: https://codeberg.org/0xdev/dashpub
       path: packages/mood_builder
-      ref: 282cddc27ba0ed48ddcd14636a98c6938d1fc8a2
+      ref: 7f2d040740787089228da23b58dc3bff77fd35d5
   source_gen: ^4.1.1
   leak_tracker_flutter_testing: any
   flutter_test:

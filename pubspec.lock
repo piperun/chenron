@@ -141,8 +141,8 @@ packages:
     dependency: transitive
     description:
       path: "packages/catalog"
-      ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
-      resolved-ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
+      ref: "7f2d040740787089228da23b58dc3bff77fd35d5"
+      resolved-ref: "7f2d040740787089228da23b58dc3bff77fd35d5"
       url: "https://codeberg.org/0xdev/dashpub"
     source: git
     version: "0.11.0"
@@ -495,8 +495,8 @@ packages:
     dependency: transitive
     description:
       path: "packages/forrest"
-      ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
-      resolved-ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
+      ref: "7f2d040740787089228da23b58dc3bff77fd35d5"
+      resolved-ref: "7f2d040740787089228da23b58dc3bff77fd35d5"
       url: "https://codeberg.org/0xdev/dashpub"
     source: git
     version: "0.11.0"
@@ -706,8 +706,8 @@ packages:
     dependency: transitive
     description:
       path: "packages/log_view"
-      ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
-      resolved-ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
+      ref: "7f2d040740787089228da23b58dc3bff77fd35d5"
+      resolved-ref: "7f2d040740787089228da23b58dc3bff77fd35d5"
       url: "https://codeberg.org/0xdev/dashpub"
     source: git
     version: "0.5.0"
@@ -779,8 +779,8 @@ packages:
     dependency: transitive
     description:
       path: "packages/mood_annotations"
-      ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
-      resolved-ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
+      ref: "7f2d040740787089228da23b58dc3bff77fd35d5"
+      resolved-ref: "7f2d040740787089228da23b58dc3bff77fd35d5"
       url: "https://codeberg.org/0xdev/dashpub"
     source: git
     version: "0.4.0"
@@ -788,8 +788,8 @@ packages:
     dependency: transitive
     description:
       path: "packages/mood_builder"
-      ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
-      resolved-ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
+      ref: "7f2d040740787089228da23b58dc3bff77fd35d5"
+      resolved-ref: "7f2d040740787089228da23b58dc3bff77fd35d5"
       url: "https://codeberg.org/0xdev/dashpub"
     source: git
     version: "0.4.1"
@@ -797,8 +797,8 @@ packages:
     dependency: transitive
     description:
       path: "packages/mood_ui"
-      ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
-      resolved-ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
+      ref: "7f2d040740787089228da23b58dc3bff77fd35d5"
+      resolved-ref: "7f2d040740787089228da23b58dc3bff77fd35d5"
       url: "https://codeberg.org/0xdev/dashpub"
     source: git
     version: "0.12.1"
@@ -846,8 +846,8 @@ packages:
     dependency: transitive
     description:
       path: "packages/page_layout"
-      ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
-      resolved-ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
+      ref: "7f2d040740787089228da23b58dc3bff77fd35d5"
+      resolved-ref: "7f2d040740787089228da23b58dc3bff77fd35d5"
       url: "https://codeberg.org/0xdev/dashpub"
     source: git
     version: "0.2.0"
@@ -1460,8 +1460,8 @@ packages:
     dependency: transitive
     description:
       path: "packages/vibe"
-      ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
-      resolved-ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
+      ref: "7f2d040740787089228da23b58dc3bff77fd35d5"
+      resolved-ref: "7f2d040740787089228da23b58dc3bff77fd35d5"
       url: "https://codeberg.org/0xdev/dashpub"
     source: git
     version: "0.9.1"
