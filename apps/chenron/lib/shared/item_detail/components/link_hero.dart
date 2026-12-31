@@ -1,7 +1,7 @@
 import "dart:async";
 
 import "package:cache_manager/cache_manager.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:flutter/services.dart";
 import "package:signals/signals_flutter.dart";
 import "package:url_launcher/url_launcher.dart" as url_launcher;

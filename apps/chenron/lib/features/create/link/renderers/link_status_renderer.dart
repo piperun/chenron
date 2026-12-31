@@ -1,4 +1,4 @@
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:chenron/features/create/link/models/link_entry.dart";
 import "package:chenron/features/create/link/renderers/link_validation_dialog.dart";
 import "package:chenron/shared/theme/theme_corners.dart";

@@ -1,6 +1,6 @@
 import "dart:async";
 
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 
 import "package:chenron/features/folder_editor/item_picker/widgets/picker_item_tile.dart";
 import "package:chenron/features/folder_editor/item_picker/widgets/picker_search_bar.dart";

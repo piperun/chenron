@@ -1,4 +1,4 @@
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:chenron/features/create/link/pages/create_link.dart";
 import "package:chenron/features/settings/service/config_service.dart";
@@ -10,7 +10,6 @@ import "package:signals/signals.dart";
 import "package:get_it/get_it.dart";
 import "package:drift/native.dart";
 
-import "../../../support/leaks.dart";
 import "../../../support/shortcuts.dart";
 
 class _MockAppDatabaseLifecycle extends AppDatabaseLifecycle {
@@ -155,7 +154,7 @@ void main() {
 
         expect(find.text("Prepared Links (1)"), findsOneWidget);
         await finishValidation(tester);
-      }, experimentalLeakTesting: ignoreGridLeaks);
+      });
     });
 
     group("Duplicate URL rejection", () {
@@ -179,7 +178,7 @@ void main() {
 
         expect(find.text("This URL has already been added"), findsOneWidget);
         await finishValidation(tester);
-      }, experimentalLeakTesting: ignoreGridLeaks);
+      });
 
       testWidgets("allows adding different URLs", (tester) async {
         await pumpPage(tester);
@@ -199,7 +198,7 @@ void main() {
 
         expect(find.text("This URL has already been added"), findsNothing);
         await finishValidation(tester);
-      }, experimentalLeakTesting: ignoreGridLeaks);
+      });
     });
 
     group("Filing without the mouse", () {
@@ -232,7 +231,7 @@ void main() {
         expect(editable(tester, urlField).controller.text, isEmpty);
         expect(editable(tester, urlField).focusNode.hasFocus, isTrue);
         await finishValidation(tester);
-      }, experimentalLeakTesting: ignoreGridLeaks);
+      });
 
       testWidgets("keeps a rejected URL so it can be corrected",
           (tester) async {
@@ -271,7 +270,7 @@ void main() {
         await enter(tester);
         expect(find.text("Prepared Links (1)"), findsOneWidget);
         await finishValidation(tester);
-      }, experimentalLeakTesting: ignoreGridLeaks);
+      });
 
       testWidgets("suggests the folder and tags of links from the same site",
           (tester) async {
@@ -335,7 +334,7 @@ void main() {
           ["Coding"],
         );
         await finishValidation(tester);
-      }, experimentalLeakTesting: ignoreGridLeaks);
+      });
     });
 
     group("Archiving", () {
@@ -391,7 +390,7 @@ void main() {
         expect(isOn(tester), isFalse);
         expect(tester.widget<Switch>(toggle).onChanged, isNull);
         expect(await save(tester), isEmpty);
-      }, experimentalLeakTesting: ignoreGridLeaks);
+      });
 
       testWidgets("nothing is archived while it is off", (tester) async {
         await useSettings(archiveNewLinks: false, keys: "key");
@@ -399,7 +398,7 @@ void main() {
 
         expect(isOn(tester), isFalse);
         expect(await save(tester), isEmpty);
-      }, experimentalLeakTesting: ignoreGridLeaks);
+      });
 
       testWidgets("follows the setting for new links", (tester) async {
         await useSettings(archiveNewLinks: true, keys: "key");
@@ -407,7 +406,7 @@ void main() {
 
         expect(isOn(tester), isTrue);
         expect(await save(tester), ["https://code.example.com/a"]);
-      }, experimentalLeakTesting: ignoreGridLeaks);
+      });
 
       testWidgets("the page's switch overrides the setting", (tester) async {
         await useSettings(archiveNewLinks: true, keys: "key");
@@ -418,7 +417,7 @@ void main() {
 
         expect(isOn(tester), isFalse);
         expect(await save(tester), isEmpty);
-      }, experimentalLeakTesting: ignoreGridLeaks);
+      });
     });
 
     group("Ctrl+S", () {
@@ -451,7 +450,7 @@ void main() {
             unorderedEquals(["https://a.example.com", "https://b.example.com"]));
         expect(saves, 1);
         await finishValidation(tester);
-      }, experimentalLeakTesting: ignoreGridLeaks);
+      });
 
       testWidgets("saves nothing while the URL is wrong", (tester) async {
         var saves = 0;
@@ -470,7 +469,7 @@ void main() {
         await pressSave(tester);
         expect(await savedUrls(), ["https://a.example.com"]);
         await finishValidation(tester);
-      }, experimentalLeakTesting: ignoreGridLeaks);
+      });
 
       testWidgets("does nothing on an empty page", (tester) async {
         var saves = 0;

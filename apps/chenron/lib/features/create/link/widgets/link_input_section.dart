@@ -4,7 +4,7 @@ import "package:chenron/shared/section_card/section_card.dart";
 import "package:chenron/shared/suggestions/filing_context.dart";
 import "package:chenron/shared/suggestions/tag_input.dart";
 import "package:database/features.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:chenron/features/create/link/notifiers/create_link_notifier.dart";
 import "package:chenron/components/TextBase/editable_code_field.dart";
 import "package:chenron/features/create/link/models/validation_result.dart";

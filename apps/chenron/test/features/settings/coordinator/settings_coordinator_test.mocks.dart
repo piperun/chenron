@@ -11,7 +11,7 @@ import 'package:chenron/features/settings/service/data_settings_service.dart'
     as _i7;
 import 'package:chenron/features/theme/state/theme_notifier.dart' as _i9;
 import 'package:database/database.dart' as _i6;
-import 'package:flutter/material.dart' as _i10;
+import 'package:material_ui/material_ui.dart' as _i10;
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:mockito/src/dummies.dart' as _i8;
 import 'package:signals/signals_flutter.dart' as _i3;

@@ -1,4 +1,4 @@
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:chenron/shared/errors/user_error_message.dart";
 import "package:chenron/shared/navigation/activity_log_request.dart";
 

@@ -1,5 +1,5 @@
 import "package:chenron/shared/shortcuts/app_shortcuts.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:vibe/vibe.dart";
 
 class LinkPageHeader extends StatelessWidget {

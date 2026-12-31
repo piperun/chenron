@@ -1,8 +1,7 @@
 import "package:chenron/shared/shortcuts/app_shortcuts.dart";
 import "package:flutter/foundation.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:flutter/services.dart";
-import "package:trina_grid/trina_grid.dart";
 import "package:vibe/vibe.dart";
 
 /// Asks for the new keys of [shortcut]. Null if the user cancels.
@@ -89,10 +88,6 @@ class _RecordShortcutDialogState extends State<_RecordShortcutDialog> {
     // take these keys away from them.
     if (_isUsedByFlutter(event)) {
       return "${keys.label} is needed for typing and moving around.";
-    }
-    if (TrinaGridShortcut.defaultActions.keys
-        .any((other) => other.accepts(event, HardwareKeyboard.instance))) {
-      return "${keys.label} is needed in tables.";
     }
     if (_typesSomething(keys)) {
       return isApplePlatform

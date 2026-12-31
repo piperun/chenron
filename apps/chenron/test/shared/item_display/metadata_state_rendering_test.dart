@@ -8,7 +8,7 @@ import "package:chenron/shared/item_display/widgets/viewer_item/components/item_
 import "package:chenron/shared/item_display/widgets/viewer_item/components/item_images.dart";
 import "package:chenron/shared/item_display/widgets/viewer_item/components/item_title.dart";
 import "package:database/models/item.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart";
 import "package:path_provider_platform_interface/path_provider_platform_interface.dart";

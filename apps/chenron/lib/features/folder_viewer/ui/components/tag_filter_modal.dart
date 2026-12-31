@@ -4,7 +4,7 @@ import "package:chenron/features/folder_viewer/ui/components/tag_filter/active_f
 import "package:chenron/features/folder_viewer/ui/components/tag_filter/available_tags_tab.dart";
 import "package:chenron/shared/theme/theme_corners.dart";
 import "package:database/database.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:vibe/vibe.dart";
 
 enum TagFilterTab { active, available }

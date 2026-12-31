@@ -5,7 +5,7 @@ import "package:chenron/features/settings/ui/shortcuts/record_shortcut_dialog.da
 import "package:chenron/shared/shortcuts/app_shortcuts.dart";
 import "package:chenron/shared/shortcuts/shortcut_store.dart";
 import "package:chenron/utils/safe_async.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:signals/signals_flutter.dart";
 import "package:vibe/vibe.dart";
 

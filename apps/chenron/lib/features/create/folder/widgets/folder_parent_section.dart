@@ -1,7 +1,7 @@
 import "package:chenron/shared/section_card/section_card.dart";
 import "package:chenron/shared/suggestions/folder_input.dart";
 import "package:database/database.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 
 class FolderParentSection extends StatelessWidget {
   final List<Folder> selectedFolders;

@@ -2,7 +2,7 @@ import "package:chenron/features/settings/coordinator/settings_coordinator.dart"
 import "package:chenron/features/settings/state/archive_settings.dart";
 import "package:chenron/features/settings/ui/credential_field.dart";
 import "package:chenron/locator.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 
 class ArchiveOrgCredentialsWidget extends StatefulWidget {
   const ArchiveOrgCredentialsWidget({super.key});

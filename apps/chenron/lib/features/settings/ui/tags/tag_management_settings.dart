@@ -9,7 +9,7 @@ import "package:chenron/utils/safe_async.dart";
 import "package:chenron/utils/validation/tag_validator.dart";
 import "package:database/database.dart";
 import "package:database/features.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:signals/signals.dart";
 import "package:vibe/vibe.dart";
 

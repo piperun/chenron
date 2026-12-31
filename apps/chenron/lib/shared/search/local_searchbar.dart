@@ -1,4 +1,4 @@
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:chenron/shared/search/search_filter.dart";
 import "package:chenron/shared/search/search_features.dart";
 import "package:chenron/shared/search/search_history.dart";

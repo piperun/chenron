@@ -33,7 +33,7 @@ dependencies:
     git:
       url: https://codeberg.org/0xdev/dashpub
       path: packages/log_view
-      ref: log_view-v0.1.1
+      ref: 282cddc27ba0ed48ddcd14636a98c6938d1fc8a2
   flutter:
     sdk: flutter
 
@@ -43,7 +43,7 @@ dependencies:
     git:
       url: https://codeberg.org/0xdev/dashpub
       path: packages/catalog
-      ref: 1a58d50e20996a7248c1df30ebf3aef8c5b80674
+      ref: 282cddc27ba0ed48ddcd14636a98c6938d1fc8a2
   collection: any
   cupertino_icons: ^1.0.6
   drift: ^2.26.0
@@ -52,27 +52,32 @@ dependencies:
     git:
       url: https://codeberg.org/0xdev/dashpub
       path: packages/forrest
-      ref: 7a7d056b360cc0d1db892fbb1e97a43722997f7d
+      ref: 282cddc27ba0ed48ddcd14636a98c6938d1fc8a2
   file_picker: ^11.0.2
   fl_chart: ^1.1.1
-  flex_color_scheme: ^8.3.0
+  flex_color_scheme: ^9.0.0
   flutter_cache_manager: ^3.3.0
   flutter_svg: ^2.0.10+1
   freezed_annotation: ^3.0.0
   fuzzywuzzy: ^1.2.0
   get_it: ^9.2.0
-  go_router: ^17.1.0
+  go_router: ^18.2.1
   html: ^0.15.5
   http: ^1.5.0
   intl: ^0.20.2
+  material_ui: ^1.13.0
   meta: ^1.12.0
+  mood_ui:
+    git:
+      url: https://codeberg.org/0xdev/dashpub
+      path: packages/mood_ui
+      ref: 282cddc27ba0ed48ddcd14636a98c6938d1fc8a2
   path: ^1.9.0
   path_provider: ^2.1.4
   rxdart: ^0.28.0
   shared_preferences: ^2.5.3
   signals: ^7.1.0
   sqlite3: ^2.7.5
-  trina_grid: ^2.1.1
   url_launcher: ^6.3.0
   validator_dart: ^0.1.0
   window_manager: ^0.5.1
@@ -91,7 +96,7 @@ dependencies:
     git:
       url: https://codeberg.org/0xdev/dashpub
       path: packages/vibe
-      ref: fb10a1cab616f1c9d30f7951aa0c4a7965391668
+      ref: 282cddc27ba0ed48ddcd14636a98c6938d1fc8a2
   web_archiver: any
 dev_dependencies:
   drift_dev: ^2.20.0

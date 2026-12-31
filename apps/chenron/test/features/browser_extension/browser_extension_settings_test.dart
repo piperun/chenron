@@ -5,7 +5,7 @@ import "package:chenron/features/browser_extension/service/extension_api.dart";
 import "package:chenron/features/browser_extension/service/extension_server.dart";
 import "package:chenron/features/browser_extension/ui/browser_extension_settings.dart";
 import "package:chenron_mockups/chenron_mockups.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:flutter/services.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:get_it/get_it.dart";

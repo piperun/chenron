@@ -1,6 +1,5 @@
-import "package:flutter/material.dart";
-import "package:signals/signals_flutter.dart";
-import "package:trina_grid/trina_grid.dart";
+import "package:material_ui/material_ui.dart";
+import "package:mood_ui/mood_ui.dart";
 import "package:database/models/item.dart";
 import "package:chenron/notifiers/item_table_notifier.dart";
 import "package:chenron/features/create/link/pages/create_link.dart";
@@ -33,14 +32,14 @@ class FolderItemsSection extends StatefulWidget {
 }
 
 class _FolderItemsSectionState extends State<FolderItemsSection> {
-  late final ItemTableNotifier<FolderItem> _tableNotifier;
+  late final ItemTableNotifier _tableNotifier;
   late final ItemSectionNotifier _controller;
-  late final List<TrinaColumn> _columns;
+  late final List<MoodTableColumn<FolderItem>> _columns;
 
   @override
   void initState() {
     super.initState();
-    _tableNotifier = ItemTableNotifier<FolderItem>();
+    _tableNotifier = ItemTableNotifier();
     _controller = ItemSectionNotifier();
     _columns = _buildColumns();
 
@@ -150,96 +149,73 @@ class _FolderItemsSectionState extends State<FolderItemsSection> {
   }
 
   void _handleDeleteSelected() {
-    if (_tableNotifier.stateManager == null) return;
-
-    final checkedRows = _tableNotifier.stateManager!.checkedRows;
-    if (checkedRows.isEmpty) return;
-
-    // Extract item IDs from checked rows
-    final itemIdsToRemove = checkedRows
-        .map((row) => row.cells["item_id"]?.value as String?)
-        .whereType<String>()
-        .where((id) => id.isNotEmpty)
+    // Only the ones that are shown: the search may hide checked items.
+    final itemIdsToRemove = _controller.filteredItems.value
+        .where((item) => _tableNotifier.isChecked(_idOf(item)))
+        .map((item) => item.id)
+        .nonNulls
         .toSet();
+    if (itemIdsToRemove.isEmpty) return;
 
-    if (itemIdsToRemove.isNotEmpty) {
-      widget.notifier.removeItems(itemIdsToRemove);
-      _tableNotifier.removeSelectedRows();
-    }
+    widget.notifier.removeItems(itemIdsToRemove);
+    _tableNotifier.clear();
   }
 
-  List<TrinaColumn> _buildColumns() {
+  static Object _idOf(FolderItem item) => item.id ?? item;
+
+  static final Map<String, Comparable<Object?> Function(FolderItem item)>
+      _sortKeys = {
+    "type": (item) => item.type.name,
+    "title": (item) => ItemSectionNotifier.getTitleFromItem(item).toLowerCase(),
+  };
+
+  List<MoodTableColumn<FolderItem>> _buildColumns() {
     return [
-      TrinaColumn(
-        title: "Type",
-        field: "type",
-        type: TrinaColumnType.text(),
-        width: 100,
-        enableRowChecked: true,
-        renderer: (ctx) {
-          final typeValue = (ctx.row.cells["type"]?.value as String?) ?? "";
-          return TypeCell(type: typeValue);
-        },
+      MoodTableColumn(
+        id: "type",
+        label: "Type",
+        width: 128,
+        sortable: true,
+        cell: (_, item) => TypeCell(type: item.type.name),
       ),
-      TrinaColumn(
-        title: "Title",
-        field: "title",
-        type: TrinaColumnType.text(),
+      MoodTableColumn(
+        id: "title",
+        label: "Title",
+        minWidth: 120,
+        locked: true,
+        sortable: true,
+        cell: (_, item) => Text(ItemSectionNotifier.getTitleFromItem(item)),
       ),
-      TrinaColumn(
-        title: "Actions",
-        field: "actions",
-        type: TrinaColumnType.text(),
-        width: 100,
-        renderer: (ctx) {
-          final itemId = ctx.row.cells["item_id"]?.value as String?;
+      MoodTableColumn(
+        id: "actions",
+        label: "Actions",
+        width: 80,
+        // What the button needs.
+        minWidth: 64,
+        locked: true,
+        labelsCells: false,
+        cell: (_, item) {
+          final itemId = item.id;
           if (itemId == null) return const SizedBox.shrink();
-          return DeleteCell(
-            itemId: itemId,
-            onDelete: _handleDelete,
-          );
+          return DeleteCell(itemId: itemId, onDelete: _handleDelete);
         },
       ),
     ];
   }
 
-  List<TrinaRow<dynamic>> _buildRows(List<FolderItem> items) {
-    return items.asMap().entries.map((entry) {
-      final index = entry.key;
-      final item = entry.value;
-      final title = ItemSectionNotifier.getTitleFromItem(item);
-
-      return TrinaRow<dynamic>(
-        key: ValueKey(item.id ?? "item_new_$index"),
-        cells: {
-          "type": TrinaCell(value: item.type.name),
-          "title": TrinaCell(value: title),
-          "actions": TrinaCell(value: ""),
-          "item_id": TrinaCell(value: item.id ?? ""),
-        },
-      );
-    }).toList();
-  }
-
   @override
   Widget build(BuildContext context) {
-    return SignalBuilder(builder: (context) {
-      _tableNotifier.hasCheckedRows.value; // subscribe to row check changes
-      final hasSelectedRows =
-          _tableNotifier.stateManager?.checkedRows.isNotEmpty ?? false;
-
-      return ItemSection(
-        child: ItemSectionContent(
-          controller: _controller,
-          onAddLink: _handleAddLink,
-          onAddDocument: _handleAddDocument,
-          onDeleteSelected: _handleDeleteSelected,
-          hasSelectedRows: hasSelectedRows,
-          columns: _columns,
-          buildRows: _buildRows,
-          tableNotifier: _tableNotifier,
-        ),
-      );
-    });
+    return ItemSection(
+      child: ItemSectionContent(
+        controller: _controller,
+        onAddLink: _handleAddLink,
+        onAddDocument: _handleAddDocument,
+        onDeleteSelected: _handleDeleteSelected,
+        columns: _columns,
+        sortKeys: _sortKeys,
+        idOf: _idOf,
+        tableNotifier: _tableNotifier,
+      ),
+    );
   }
 }

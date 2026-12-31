@@ -1,4 +1,4 @@
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:vibe/vibe.dart";
 
 /// Section header for settings pages: large title + dimmed description

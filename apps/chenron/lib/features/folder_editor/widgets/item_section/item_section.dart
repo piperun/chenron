@@ -1,4 +1,4 @@
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 
 /// Container widget that provides the Card layout for the item section
 class ItemSection extends StatelessWidget {

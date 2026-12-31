@@ -1,5 +1,5 @@
 import "package:database/models/item.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 
 /// UI-side decoration for [FolderItemType].
 ///

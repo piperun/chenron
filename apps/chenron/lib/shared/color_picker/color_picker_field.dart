@@ -1,7 +1,7 @@
 import "package:chenron/shared/constants/color_palette.dart";
 import "package:chenron/shared/dialogs/color_picker.dart";
 import "package:chenron/shared/theme/theme_corners.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 
 /// A form-field-style color picker: label on top, tappable preview card below.
 ///

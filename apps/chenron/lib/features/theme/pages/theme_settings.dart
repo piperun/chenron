@@ -1,7 +1,7 @@
 import "package:chenron/features/theme/ui/components/available_theme_selector.dart";
 import "package:chenron/features/theme/ui/components/dark_mode_switch.dart";
 import "package:chenron/features/theme/ui/components/theme_options_section.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 
 class ThemeSettingsPanel extends StatelessWidget {
   const ThemeSettingsPanel({super.key});

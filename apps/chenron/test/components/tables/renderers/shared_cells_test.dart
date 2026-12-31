@@ -1,7 +1,7 @@
 import "package:chenron/components/tables/renderers/shared/actions_renderer.dart";
 import "package:chenron/components/tables/renderers/shared/folders_renderer.dart";
 import "package:chenron/components/tables/renderers/shared/tags_renderer.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 
 Widget host(Widget child) => MaterialApp(

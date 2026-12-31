@@ -10,7 +10,7 @@ import "package:chenron/features/settings/ui/storage/database_settings_panel.dar
 import "package:chenron/features/settings/ui/tags/tag_management_settings.dart";
 import "package:chenron/features/theme/pages/theme_settings.dart";
 import "package:chenron/shared/shortcuts/app_shortcuts.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:signals/signals_flutter.dart";
 import "package:vibe/vibe.dart";
 

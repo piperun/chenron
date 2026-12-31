@@ -5,7 +5,7 @@ import "package:chenron/utils/safe_async.dart";
 import "package:database/database.dart";
 import "package:database/features.dart";
 import "package:flutter/foundation.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:signals/signals_flutter.dart";
 
 /// What is known about the thing being filed. Tag and folder suggestions are

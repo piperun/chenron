@@ -1,4 +1,4 @@
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:vibe/vibe.dart";
 
 /// Shows a two-button confirmation dialog and returns whether the user

@@ -1,6 +1,6 @@
 import "dart:async";
 
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:database/database.dart";
 import "package:signals/signals_flutter.dart";
 

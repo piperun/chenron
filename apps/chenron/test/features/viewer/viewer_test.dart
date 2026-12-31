@@ -12,7 +12,7 @@ import "package:chenron/features/viewer/state/chenron_catalog_source.dart";
 import "package:chenron/locator.dart";
 import "package:database/database.dart";
 import "package:database/features.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:mockito/annotations.dart";
 import "package:shared_preferences/shared_preferences.dart";

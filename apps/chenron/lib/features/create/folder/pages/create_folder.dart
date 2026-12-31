@@ -1,5 +1,5 @@
 import "package:chenron/components/forms/folder_form.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 
 import "package:chenron/features/create/folder/services/folder_persistence_service.dart";
 import "package:chenron/shared/shortcuts/app_shortcuts.dart";

@@ -1,5 +1,5 @@
 import "package:chenron/shared/dialogs/color_picker.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 
 /// A small tappable color indicator that opens [showColorPicker] on tap.
 ///

@@ -1,5 +1,5 @@
 import "dart:async";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:chenron/shared/item_display/widgets/viewer_item/item_utils.dart";
 
 /// Mixin that handles copy-to-clipboard with visual feedback.

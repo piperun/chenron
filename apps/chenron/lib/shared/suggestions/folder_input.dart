@@ -6,7 +6,7 @@ import "package:chenron/shared/suggestions/folder_selection_dialog.dart";
 import "package:chenron/shared/suggestions/suggestion_field.dart";
 import "package:database/database.dart";
 import "package:database/features.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:signals/signals_flutter.dart";
 import "package:chenron/shared/theme/theme_corners.dart";
 

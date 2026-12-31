@@ -4,7 +4,7 @@ import "package:chenron/shared/color_picker/color_dot.dart";
 import "package:database/database.dart";
 import "package:database/features.dart";
 import "package:drift/native.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:signals/signals.dart";
 

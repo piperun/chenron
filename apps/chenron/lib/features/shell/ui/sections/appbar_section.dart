@@ -8,7 +8,7 @@ import "package:chenron/features/viewer/pages/viewer.dart";
 import "package:chenron/features/create/link/pages/create_link.dart";
 import "package:chenron/features/create/folder/pages/create_folder.dart";
 import "package:chenron/shared/search/search_filter.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 
 enum AppPage {
   statistics(NavigationSection.statistics),

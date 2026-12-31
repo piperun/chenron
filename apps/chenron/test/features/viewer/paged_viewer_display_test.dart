@@ -12,7 +12,7 @@ import "package:chenron/shared/item_display/widgets/selectable_item_wrapper.dart
 import "package:chenron/shared/item_display/widgets/viewer_item/viewer_item.dart";
 import "package:database/database.dart";
 import "package:database/features.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:shared_preferences/shared_preferences.dart";
 
@@ -531,18 +531,16 @@ void main() {
     expect(presenter.pageSource.summaryGeneration.value, 2);
     expect(presenter.selectionState.selectedCount, 0);
     expect(find.text("None selected"), findsOneWidget);
-    var selectAll = tester.widget<OutlinedButton>(
-      find.widgetWithText(OutlinedButton, "Select All"),
-    );
-    expect(selectAll.onPressed, isNull);
+
+    // The old rows are still shown, with their count.
+    await tester.tap(find.text("Select All"));
+    await tester.pump();
+    expect(find.text("100 selected"), findsOneWidget);
 
     refreshedCount.complete(75);
     await tester.pump();
     await tester.pump();
-    selectAll = tester.widget<OutlinedButton>(
-      find.widgetWithText(OutlinedButton, "Select All"),
-    );
-    expect(selectAll.onPressed, isNotNull);
+    expect(find.text("None selected"), findsOneWidget);
     await tester.tap(find.text("Select All"));
     await tester.pump();
     expect(find.text("75 selected"), findsOneWidget);

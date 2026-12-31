@@ -1,4 +1,4 @@
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:chenron/shared/theme/theme_corners.dart";
 
 /// Builder that receives the [ScrollController] from the

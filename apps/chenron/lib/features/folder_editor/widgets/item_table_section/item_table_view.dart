@@ -1,17 +1,18 @@
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:chenron/components/tables/item_table.dart";
 import "package:database/models/item.dart";
 import "package:chenron/notifiers/item_table_notifier.dart";
-import "package:trina_grid/trina_grid.dart";
+import "package:mood_ui/mood_ui.dart";
 import "package:chenron/shared/empty_state/empty_state.dart";
 
 class ItemTableView extends StatelessWidget {
   final List<FolderItem> items;
   final List<FolderItem> allItems;
   final bool hasSearchQuery;
-  final List<TrinaColumn> columns;
-  final List<TrinaRow<dynamic>> Function(List<FolderItem>) buildRows;
-  final ItemTableNotifier<FolderItem> tableNotifier;
+  final List<MoodTableColumn<FolderItem>> columns;
+  final Map<String, Comparable<Object?> Function(FolderItem item)> sortKeys;
+  final Object Function(FolderItem item) idOf;
+  final ItemTableNotifier tableNotifier;
 
   const ItemTableView({
     super.key,
@@ -19,7 +20,8 @@ class ItemTableView extends StatelessWidget {
     required this.allItems,
     required this.hasSearchQuery,
     required this.columns,
-    required this.buildRows,
+    required this.sortKeys,
+    required this.idOf,
     required this.tableNotifier,
   });
 
@@ -44,10 +46,12 @@ class ItemTableView extends StatelessWidget {
     // Show the table
     return SizedBox(
       height: 300,
-      child: DataGrid(
-        key: ValueKey(items.map((i) => i.id).join("|")),
+      child: ItemTable<FolderItem>(
+        label: "Folder items",
+        items: items,
+        idOf: idOf,
         columns: columns,
-        rows: buildRows(items),
+        sortKeys: sortKeys,
         notifier: tableNotifier,
       ),
     );

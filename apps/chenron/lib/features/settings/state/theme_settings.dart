@@ -2,7 +2,7 @@ import "dart:async";
 
 import "package:database/database.dart";
 import "package:flex_color_scheme/flex_color_scheme.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:freezed_annotation/freezed_annotation.dart";
 import "package:signals/signals.dart";
 import "package:vibe/vibe.dart";

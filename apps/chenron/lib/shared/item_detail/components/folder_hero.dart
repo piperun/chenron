@@ -1,6 +1,6 @@
 import "dart:async";
 
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 
 import "package:chenron/features/folder_viewer/pages/folder_viewer_page.dart";
 import "package:chenron/shared/item_detail/item_detail_data.dart";

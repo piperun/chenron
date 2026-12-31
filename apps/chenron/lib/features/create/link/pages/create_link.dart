@@ -3,7 +3,7 @@ import "dart:async";
 import "package:chenron/shared/shortcuts/app_shortcuts.dart";
 import "package:chenron/shared/suggestions/filing_context.dart";
 import "package:chenron/shared/tag_section/tag_section.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:database/database.dart";
 import "package:signals/signals_flutter.dart";
 import "package:chenron/features/create/link/notifiers/create_link_notifier.dart";
@@ -54,8 +54,7 @@ class CreateLinkPage extends StatefulWidget {
 
 class _CreateLinkPageState extends State<CreateLinkPage> {
   late CreateLinkNotifier _notifier;
-  final ItemTableNotifier<FolderItem> _tableNotifier =
-      ItemTableNotifier<FolderItem>();
+  final ItemTableNotifier _tableNotifier = ItemTableNotifier();
   late List<Folder> _selectedFolders;
 
   /// Every folder chosen so far, by id: the entries only store ids.
@@ -368,14 +367,16 @@ class _CreateLinkPageState extends State<CreateLinkPage> {
   }
 
   void _handleDeleteSelected() {
-    final selectedRows = _tableNotifier.stateManager?.checkedRows ?? [];
-    final keys = selectedRows.map((row) => row.key).whereType<Key>().toList();
-    _notifier.removeEntries(keys);
-    _tableNotifier.removeSelectedRows();
+    _notifier.removeEntries([
+      for (final entry in _notifier.entries)
+        if (_tableNotifier.isChecked(entry.key)) entry.key,
+    ]);
+    _tableNotifier.clear();
   }
 
   void _handleClearAll() {
     _notifier.clearEntries();
+    _tableNotifier.clear();
   }
 
   /// Saves all links, including one that is typed but not added yet.

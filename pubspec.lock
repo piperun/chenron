@@ -49,14 +49,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.13.1"
-  barcode:
-    dependency: transitive
-    description:
-      name: barcode
-      sha256: "7b6729c37e3b7f34233e2318d866e8c48ddb46c1f7ad01ff7bb2a8de1da2b9f4"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.2.9"
   benchmark_harness:
     dependency: transitive
     description:
@@ -65,14 +57,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.4.0"
-  bidi:
-    dependency: transitive
-    description:
-      name: bidi
-      sha256: "77f475165e94b261745cf1032c751e2032b8ed92ccb2bf5716036db79320637d"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.0.13"
   boolean_selector:
     dependency: transitive
     description:
@@ -157,11 +141,11 @@ packages:
     dependency: transitive
     description:
       path: "packages/catalog"
-      ref: "1a58d50e20996a7248c1df30ebf3aef8c5b80674"
-      resolved-ref: "1a58d50e20996a7248c1df30ebf3aef8c5b80674"
+      ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
+      resolved-ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
       url: "https://codeberg.org/0xdev/dashpub"
     source: git
-    version: "0.1.0"
+    version: "0.11.0"
   characters:
     dependency: transitive
     description:
@@ -206,10 +190,10 @@ packages:
     dependency: transitive
     description:
       name: clock
-      sha256: fddb70d9b5277016c77a80201021d40a2247104d9f4aa7bab7157b7e3f05b84b
+      sha256: e51d50bca3217c9a9fa2b41a30e4a38971133f5f9ec7a3d57bae095007f1d28e
       url: "https://pub.dev"
     source: hosted
-    version: "1.1.2"
+    version: "1.1.3"
   code_assets:
     dependency: transitive
     description:
@@ -306,6 +290,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.9"
+  cupertino_ui:
+    dependency: transitive
+    description:
+      name: cupertino_ui
+      sha256: "97e193a476a8aae209594f9378dfffe4912ab9a4fe9616a8caacdcb788a8133f"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.1.8"
   dart_style:
     dependency: transitive
     description:
@@ -422,18 +414,18 @@ packages:
     dependency: transitive
     description:
       name: flex_color_scheme
-      sha256: ab854146f201d2d62cc251fd525ef023b84182c4a0bfe4ae4c18ffc505b412d3
+      sha256: "77973145524ae7aab669cd1debe4971f4ec256771b205f3da1ac33f147df5f79"
       url: "https://pub.dev"
     source: hosted
-    version: "8.4.0"
+    version: "9.0.0"
   flex_seed_scheme:
     dependency: transitive
     description:
       name: flex_seed_scheme
-      sha256: a3183753bbcfc3af106224bff3ab3e1844b73f58062136b7499919f49f3667e7
+      sha256: "08f9ee11f9a08c2dee76d0a07ea824c8a09ea4db9456e32ac4f6dfb34d28392c"
       url: "https://pub.dev"
     source: hosted
-    version: "4.0.1"
+    version: "5.0.1"
   flutter:
     dependency: transitive
     description: flutter
@@ -468,6 +460,11 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.0.0"
+  flutter_localizations:
+    dependency: transitive
+    description: flutter
+    source: sdk
+    version: "0.0.0"
   flutter_plugin_android_lifecycle:
     dependency: transitive
     description:
@@ -480,10 +477,10 @@ packages:
     dependency: transitive
     description:
       name: flutter_svg
-      sha256: "35882981abcbfb8c15b286f0cd690ff25bac12d95eff3e25ee207f37d4c42e7f"
+      sha256: "5b0dd02de78d110e4acaca042e3be80c9b2ec04c1f41a83ca39a717497c7e2d2"
       url: "https://pub.dev"
     source: hosted
-    version: "2.3.0"
+    version: "2.5.1"
   flutter_test:
     dependency: transitive
     description: flutter
@@ -498,11 +495,11 @@ packages:
     dependency: transitive
     description:
       path: "packages/forrest"
-      ref: "7a7d056b360cc0d1db892fbb1e97a43722997f7d"
-      resolved-ref: "7a7d056b360cc0d1db892fbb1e97a43722997f7d"
+      ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
+      resolved-ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
       url: "https://codeberg.org/0xdev/dashpub"
     source: git
-    version: "0.3.0"
+    version: "0.11.0"
   freezed:
     dependency: transitive
     description:
@@ -552,10 +549,10 @@ packages:
     dependency: transitive
     description:
       name: go_router
-      sha256: "92d8cee7c57dff0a6c409c05597b460002434eccf7424a712283225b3962d03f"
+      sha256: e6a22be350fee0b36b17cbb9f786fec804d314b9187149353877a575ef25ef2c
       url: "https://pub.dev"
     source: hosted
-    version: "17.2.3"
+    version: "18.2.1"
   graphs:
     dependency: transitive
     description:
@@ -621,10 +618,10 @@ packages:
     dependency: transitive
     description:
       name: intl
-      sha256: "3df61194eb431efc39c4ceba583b95633a403f46c9fd341e550ce0bfa50e9aa5"
+      sha256: "1ca20c894b1717686a2319b8548763d812bc0aabdac580420a44c5178c57a867"
       url: "https://pub.dev"
     source: hosted
-    version: "0.20.2"
+    version: "0.20.3"
   io:
     dependency: transitive
     description:
@@ -697,15 +694,23 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.1.0"
+  listen:
+    dependency: transitive
+    description:
+      name: listen
+      sha256: "47501a08016a43fcad79252439d723f50f14f88fa7bfd8a177e0a417e5c9e1f2"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.1"
   log_view:
     dependency: transitive
     description:
       path: "packages/log_view"
-      ref: "log_view-v0.1.1"
-      resolved-ref: "9f32e9f4730f935d2fdf1c7a79c68d12221210d0"
+      ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
+      resolved-ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
       url: "https://codeberg.org/0xdev/dashpub"
     source: git
-    version: "0.1.1"
+    version: "0.5.0"
   logging:
     dependency: transitive
     description:
@@ -730,6 +735,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.13.0"
+  material_ui:
+    dependency: transitive
+    description:
+      name: material_ui
+      sha256: "78e38fa3f51c5210da9f4880a5ced6104286d03bec9852bc36339f204e80c626"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.14.0"
   melos:
     dependency: "direct dev"
     description:
@@ -762,6 +775,24 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "5.6.4"
+  mood_annotations:
+    dependency: transitive
+    description:
+      path: "packages/mood_annotations"
+      ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
+      resolved-ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
+      url: "https://codeberg.org/0xdev/dashpub"
+    source: git
+    version: "0.4.0"
+  mood_ui:
+    dependency: transitive
+    description:
+      path: "packages/mood_ui"
+      ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
+      resolved-ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
+      url: "https://codeberg.org/0xdev/dashpub"
+    source: git
+    version: "0.12.1"
   msix:
     dependency: transitive
     description:
@@ -866,14 +897,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.3.0"
-  pdf:
-    dependency: transitive
-    description:
-      name: pdf
-      sha256: e47a275b267873d5944ad5f5ff0dcc7ac2e36c02b3046a0ffac9b72fd362c44b
-      url: "https://pub.dev"
-    source: hosted
-    version: "3.12.0"
   petitparser:
     dependency: transitive
     description:
@@ -970,14 +993,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.5.0"
-  qr:
-    dependency: transitive
-    description:
-      name: qr
-      sha256: "5a1d2586170e172b8a8c8470bbbffd5eb0cd38a66c0d77155ea138d3af3a4445"
-      url: "https://pub.dev"
-    source: hosted
-    version: "3.0.2"
   recase:
     dependency: transitive
     description:
@@ -1243,10 +1258,10 @@ packages:
     dependency: transitive
     description:
       name: stack_trace
-      sha256: "8b27215b45d22309b5cddda1aa2b19bdfec9df0e765f2de506401c071d38d1b1"
+      sha256: "277654b3034d17ac6f9f1cb5595db011b1d5d41e8806866db28e0abaa101c490"
       url: "https://pub.dev"
     source: hosted
-    version: "1.12.1"
+    version: "1.12.2"
   stream_channel:
     dependency: transitive
     description:
@@ -1299,18 +1314,10 @@ packages:
     dependency: transitive
     description:
       name: test_api
-      sha256: "2a122cbe059f8b610d3a5415f42e255b6c17b1f21eee1d960f31080237fb4f11"
+      sha256: "0a10344e901e5b2e63819567951cb6a06673ed6b84f40462188ff5a0c41f371f"
       url: "https://pub.dev"
     source: hosted
-    version: "0.7.12"
-  trina_grid:
-    dependency: transitive
-    description:
-      name: trina_grid
-      sha256: "66d1ab986a172cd450a411961c357658f26da9ab90ae1f5210bc3a2809c83701"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.2.1"
+    version: "0.7.14"
   typed_data:
     dependency: transitive
     description:
@@ -1419,27 +1426,27 @@ packages:
     dependency: transitive
     description:
       name: vector_graphics_compiler
-      sha256: "7ee12e6dffe0fc8e755179d6d91b3b34f5924223fc104d85572ef9180d73d172"
+      sha256: "4c9d2e7121eea8b4f160e6e435900a0ae7214cfc97c2d6cf84c25532b789b50d"
       url: "https://pub.dev"
     source: hosted
-    version: "1.2.5"
+    version: "1.3.4"
   vector_math:
     dependency: transitive
     description:
       name: vector_math
-      sha256: f36f9f3be64c6198714492bb455c11056e33e2f85d9a0b676a48301e44fdcf47
+      sha256: fa49e1674cb84acb900141714e6c6e1f9ae099827c24d141430ff6819db4e1bc
       url: "https://pub.dev"
     source: hosted
-    version: "2.4.2"
+    version: "2.4.4"
   vibe:
     dependency: transitive
     description:
       path: "packages/vibe"
-      ref: fb10a1cab616f1c9d30f7951aa0c4a7965391668
-      resolved-ref: fb10a1cab616f1c9d30f7951aa0c4a7965391668
+      ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
+      resolved-ref: "282cddc27ba0ed48ddcd14636a98c6938d1fc8a2"
       url: "https://codeberg.org/0xdev/dashpub"
     source: git
-    version: "0.3.0"
+    version: "0.9.1"
   vm_service:
     dependency: transitive
     description:
@@ -1537,5 +1544,5 @@ packages:
     source: hosted
     version: "2.2.4"
 sdks:
-  dart: ">=3.12.0 <4.0.0"
-  flutter: ">=3.44.0"
+  dart: ">=3.13.0 <4.0.0"
+  flutter: ">=3.50.0"

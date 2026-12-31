@@ -112,6 +112,7 @@ class ViewerPresenter {
   final String? _folderId;
   void Function()? _disposeQueryEffect;
   void Function()? _disposeSummarySelectionEffect;
+  void Function()? _disposeCountSelectionEffect;
   ViewerQuery? _lastAppliedQuery;
   int? _selectionSummaryGeneration;
   Future<void>? _pendingQueryUpdate;
@@ -142,6 +143,7 @@ class ViewerPresenter {
     if (_disposed) return;
     _disposeQueryEffect ??= effect(_synchronizeQuery);
     _disposeSummarySelectionEffect ??= effect(_synchronizeSelectionSummary);
+    _disposeCountSelectionEffect ??= effect(_dropOutdatedSelectAll);
     await _pendingQueryUpdate;
   }
 
@@ -196,6 +198,17 @@ class ViewerPresenter {
     }
   }
 
+  /// While changed items are read again, the old ones are still shown, and
+  /// "Select All" takes their count. It must not end up on others than it said.
+  void _dropOutdatedSelectAll() {
+    final totalCount = pageSource.totalCount.value;
+    if (selectionState.value
+        case CatalogAllMatchingSelection(totalCount: final selectedCount)
+        when selectedCount != totalCount) {
+      selectionState.clear();
+    }
+  }
+
   ViewerSort _viewerSort(SortMode mode) => switch (mode) {
         SortMode.nameAsc => ViewerSort.nameAsc,
         SortMode.nameDesc => ViewerSort.nameDesc,
@@ -210,6 +223,8 @@ class ViewerPresenter {
     _disposeQueryEffect = null;
     _disposeSummarySelectionEffect?.call();
     _disposeSummarySelectionEffect = null;
+    _disposeCountSelectionEffect?.call();
+    _disposeCountSelectionEffect = null;
     pageSource.dispose();
     query.dispose();
     selectionState.dispose();

@@ -7,7 +7,7 @@ import "package:chenron/features/theme/state/theme_options_store.dart";
 import "package:chenron_mockups/chenron_mockups.dart";
 import "package:database/database.dart";
 import "package:drift/native.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:get_it/get_it.dart";
 import "package:signals/signals.dart";

@@ -3,7 +3,7 @@ import "dart:collection";
 
 import "package:app_logger/app_logger.dart";
 import "package:favicon/favicon.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:flutter_svg/flutter_svg.dart";
 
 class Favicon extends StatelessWidget {

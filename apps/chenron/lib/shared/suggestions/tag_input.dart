@@ -3,7 +3,7 @@ import "package:chenron/shared/suggestions/suggestion_field.dart";
 import "package:chenron/utils/validation/tag_validator.dart";
 import "package:chenron/shared/theme/theme_corners.dart";
 import "package:database/features.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:vibe/vibe.dart";
 
 /// How tags are offered in a [SuggestionField].
@@ -165,7 +165,7 @@ class _TagInputState extends State<TagInput> {
                       key: _key("tag_chip_$tag"),
                       label: Text("#$tag"),
                       onDeleted: () => widget.onTagRemoved(tag),
-                      deleteIconColor: theme.colorScheme.error,
+                      deleteIconColor: theme.colorScheme.onSecondaryContainer,
                       backgroundColor: theme.colorScheme.secondaryContainer,
                       labelStyle: TextStyle(
                         color: theme.colorScheme.onSecondaryContainer,

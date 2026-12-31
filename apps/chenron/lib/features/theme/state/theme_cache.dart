@@ -1,4 +1,5 @@
 import "package:chenron/features/theme/state/theme_notifier.dart";
+import "package:chenron/features/theme/state/theme_utils.dart";
 import "package:flex_color_scheme/flex_color_scheme.dart";
 import "package:shared_preferences/shared_preferences.dart";
 import "package:vibe/vibe.dart";
@@ -40,7 +41,7 @@ class ThemeCache {
     }
 
     // Special built-in themes
-    if (key == "nier") return NierTheme().build();
+    if (key == "nier") return AppNierTheme().build();
 
     // System theme — parse FlexScheme enum by name
     try {

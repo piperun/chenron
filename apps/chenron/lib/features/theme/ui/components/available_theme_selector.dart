@@ -3,7 +3,7 @@ import "package:chenron/features/settings/coordinator/settings_coordinator.dart"
 import "package:chenron/features/settings/state/theme_choice.dart";
 import "package:chenron/locator.dart";
 import "package:chenron/shared/theme/theme_corners.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:signals/signals_flutter.dart";
 import "package:vibe/vibe.dart";
 

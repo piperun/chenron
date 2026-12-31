@@ -1,7 +1,7 @@
 import "package:chenron/features/folder_editor/widgets/item_section/item_section_toolbar.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:signals/signals_flutter.dart";
-import "package:trina_grid/trina_grid.dart";
+import "package:mood_ui/mood_ui.dart";
 import "package:database/models/item.dart";
 import "package:chenron/notifiers/item_table_notifier.dart";
 import "package:chenron/features/folder_editor/widgets/item_section/item_section_notifier.dart";
@@ -13,10 +13,10 @@ class ItemSectionContent extends StatelessWidget {
   final VoidCallback onAddLink;
   final VoidCallback onAddDocument;
   final VoidCallback onDeleteSelected;
-  final bool hasSelectedRows;
-  final List<TrinaColumn> columns;
-  final List<TrinaRow<dynamic>> Function(List<FolderItem>) buildRows;
-  final ItemTableNotifier<FolderItem> tableNotifier;
+  final List<MoodTableColumn<FolderItem>> columns;
+  final Map<String, Comparable<Object?> Function(FolderItem item)> sortKeys;
+  final Object Function(FolderItem item) idOf;
+  final ItemTableNotifier tableNotifier;
 
   const ItemSectionContent({
     super.key,
@@ -24,9 +24,9 @@ class ItemSectionContent extends StatelessWidget {
     required this.onAddLink,
     required this.onAddDocument,
     required this.onDeleteSelected,
-    required this.hasSelectedRows,
     required this.columns,
-    required this.buildRows,
+    required this.sortKeys,
+    required this.idOf,
     required this.tableNotifier,
   });
 
@@ -39,7 +39,8 @@ class ItemSectionContent extends StatelessWidget {
         SignalBuilder(
             builder: (context) => ItemSectionToolbar(
                   items: controller.filteredItems.value,
-                  hasSelectedRows: hasSelectedRows,
+                  hasSelectedRows: controller.filteredItems.value
+                      .any((item) => tableNotifier.isChecked(idOf(item))),
                   onAddLink: onAddLink,
                   onAddDocument: onAddDocument,
                   onDeleteSelected: onDeleteSelected,
@@ -67,7 +68,8 @@ class ItemSectionContent extends StatelessWidget {
                   allItems: controller.allItems.value,
                   hasSearchQuery: controller.searchQuery.value.isNotEmpty,
                   columns: columns,
-                  buildRows: buildRows,
+                  sortKeys: sortKeys,
+                  idOf: idOf,
                   tableNotifier: tableNotifier,
                 )),
       ],

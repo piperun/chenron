@@ -3,7 +3,7 @@ import "package:app_logger/app_logger.dart";
 import "package:chenron/shared/constants/durations.dart";
 import "package:chenron/shared/utils/text_highlighter.dart";
 import "package:database/database.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:flutter/services.dart";
 import "package:chenron/shared/search/search_controller.dart";
 import "package:chenron/shared/search/suggestion_builder.dart";

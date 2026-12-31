@@ -1,6 +1,6 @@
 import "package:chenron/shared/labeled_text_field/labeled_text_field.dart";
 import "package:chenron/shared/section_card/section_card.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 
 class FolderInputSection extends StatelessWidget {
   final TextEditingController titleController;

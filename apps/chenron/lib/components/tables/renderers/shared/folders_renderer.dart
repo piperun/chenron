@@ -1,4 +1,5 @@
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
+import "package:chenron/components/tables/renderers/shared/chip_line.dart";
 import "package:chenron/shared/theme/theme_corners.dart";
 
 /// Shared table cell that displays folder assignments.
@@ -22,11 +23,9 @@ class TableFoldersCell extends StatelessWidget {
       return const Text("default", style: TextStyle(fontSize: 12));
     }
 
-    return Wrap(
-      spacing: 4,
-      runSpacing: 4,
-      children: folderIds.map((folderId) {
-        final folderName = folderNames[folderId] ?? folderId;
+    return ChipLine(
+      labels: [for (final id in folderIds) folderNames[id] ?? id],
+      chipBuilder: (folderName) {
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           decoration: BoxDecoration(
@@ -44,7 +43,7 @@ class TableFoldersCell extends StatelessWidget {
             ),
           ),
         );
-      }).toList(),
+      },
     );
   }
 }

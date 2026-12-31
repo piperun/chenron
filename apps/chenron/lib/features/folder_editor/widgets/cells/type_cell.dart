@@ -1,4 +1,4 @@
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:chenron/shared/item_display/folder_item_type_ui.dart";
 
 class TypeCell extends StatelessWidget {
@@ -41,7 +41,9 @@ class TypeIcon extends StatelessWidget {
       children: [
         Icon(icon, size: 18, color: color),
         const SizedBox(width: 8),
-        Text(label, style: TextStyle(color: color)),
+        Flexible(
+          child: Text(label, overflow: TextOverflow.ellipsis),
+        ),
       ],
     );
   }

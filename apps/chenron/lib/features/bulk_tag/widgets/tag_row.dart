@@ -1,7 +1,7 @@
 import "package:chenron/features/bulk_tag/models/bulk_tag_result.dart";
 import "package:chenron/shared/color_picker/color_dot.dart";
 import "package:chenron/shared/theme/theme_corners.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 
 class TagRow extends StatelessWidget {
   final String tagName;

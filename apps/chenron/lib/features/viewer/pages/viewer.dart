@@ -5,7 +5,7 @@ import "package:chenron/features/viewer/services/viewer_bulk_service.dart";
 import "package:chenron/features/viewer/ui/paged_viewer_display.dart";
 import "package:chenron/shared/search/search_filter.dart";
 import "package:chenron/shared/viewer/item_handler.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 
 class Viewer extends StatefulWidget {
   const Viewer({

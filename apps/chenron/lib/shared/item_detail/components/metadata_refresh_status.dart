@@ -1,5 +1,5 @@
 import "package:cache_manager/cache_manager.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 
 import "package:chenron/shared/item_detail/components/details_table.dart";
 import "package:chenron/shared/utils/time_formatter.dart";

@@ -2,7 +2,7 @@ import "dart:async";
 
 import "package:chenron/utils/safe_async.dart";
 import "package:chenron_mockups/chenron_mockups.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 
 void main() {

@@ -8,7 +8,7 @@ import "package:file_picker/file_picker.dart";
 // ignore: implementation_imports — platform-interface seam for stubbing
 // the save dialog; not exported from the package barrel.
 import "package:file_picker/src/platform/file_picker_platform_interface.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:plugin_platform_interface/plugin_platform_interface.dart";
 

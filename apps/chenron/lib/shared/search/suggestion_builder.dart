@@ -6,7 +6,7 @@ import "package:chenron/shared/item_detail/item_detail_dialog.dart";
 import "package:database/database.dart";
 import "package:database/features.dart";
 
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 
 import "package:signals/signals_flutter.dart";
 import "package:url_launcher/url_launcher.dart";

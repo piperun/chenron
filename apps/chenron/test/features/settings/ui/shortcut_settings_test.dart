@@ -2,7 +2,7 @@ import "package:chenron/features/settings/ui/shortcuts/shortcut_settings.dart";
 import "package:chenron/shared/shortcuts/app_shortcuts.dart";
 import "package:chenron/shared/shortcuts/shortcut_store.dart";
 import "package:chenron_mockups/chenron_mockups.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:flutter/services.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:shared_preferences/shared_preferences.dart";
@@ -123,7 +123,8 @@ void main() {
       [_control, LogicalKeyboardKey.arrowLeft]: "is needed for typing",
       [LogicalKeyboardKey.tab]: "Tab is needed for typing",
       [LogicalKeyboardKey.enter]: "Enter is needed for typing",
-      [LogicalKeyboardKey.f2]: "F2 is needed in tables",
+      [LogicalKeyboardKey.pageDown]: "is needed for typing and moving",
+      [LogicalKeyboardKey.home]: "is needed for typing and moving",
       [_alt, LogicalKeyboardKey.f4]: "Alt+F4 belongs to the system",
       [_meta, LogicalKeyboardKey.keyJ]: "belongs to the system",
       [_control, LogicalKeyboardKey.keyK]: "used for “Go to the search”",

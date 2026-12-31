@@ -6,7 +6,7 @@ import "package:chenron/shared/item_detail/components/metadata_refresh_status.da
 import "package:chenron/shared/item_detail/item_detail_data.dart";
 import "package:chenron/shared/utils/time_formatter.dart";
 import "package:database/models/item.dart" show FolderItemType;
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 
 const _url = "https://media.example/post/1";

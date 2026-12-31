@@ -1,4 +1,5 @@
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
+import "package:chenron/components/tables/renderers/shared/chip_line.dart";
 import "package:chenron/shared/theme/theme_corners.dart";
 
 /// Shared table cell that displays a list of tags.
@@ -21,10 +22,9 @@ class TableTagsCell extends StatelessWidget {
           style: TextStyle(color: theme.colorScheme.onSurfaceVariant));
     }
 
-    return Wrap(
-      spacing: 4,
-      runSpacing: 4,
-      children: tags.map((tag) {
+    return ChipLine(
+      labels: tags,
+      chipBuilder: (tag) {
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           decoration: BoxDecoration(
@@ -39,7 +39,7 @@ class TableTagsCell extends StatelessWidget {
             ),
           ),
         );
-      }).toList(),
+      },
     );
   }
 }

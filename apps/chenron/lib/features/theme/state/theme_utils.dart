@@ -1,5 +1,6 @@
 import "package:flex_color_scheme/flex_color_scheme.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
+import "package:mood_ui/mood_ui.dart";
 import "package:vibe/vibe.dart";
 
 /// Global theme registry. Always non-null so unit tests that bypass
@@ -18,7 +19,7 @@ void initializeThemeRegistry() {
   _themeRegistryInitialized = true;
 
   // Register built-in themes
-  themeRegistry.register(NierTheme());
+  themeRegistry.register(AppNierTheme());
 
   // Register FlexColorScheme themes as simple wrappers
   for (final FlexScheme scheme in FlexScheme.values) {
@@ -43,6 +44,28 @@ ThemeVariants? getPredefinedTheme(
 ]) {
   final VibeTheme? theme = themeRegistry.get(themeKey);
   return theme?.build(options);
+}
+
+/// The Nier theme, with the controls of mood_ui drawn to match. Without it they
+/// take their default look.
+class AppNierTheme extends NierTheme {
+  @override
+  ThemeVariants build([
+    Map<String, Object?> options = const <String, Object?>{},
+  ]) {
+    final variants = super.build(options);
+    return (
+      light: _withNierControls(variants.light),
+      dark: _withNierControls(variants.dark),
+    );
+  }
+
+  static ThemeData _withNierControls(ThemeData theme) => theme.copyWith(
+        extensions: [
+          ...theme.extensions.values,
+          const MoodTheme(skin: MoodSkin.nier),
+        ],
+      );
 }
 
 /// Wrapper for FlexScheme themes to work with VibeTheme

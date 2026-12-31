@@ -11,7 +11,7 @@ import "package:chenron/providers/theme_notifier_signal.dart";
 import "package:chenron/services/window_service.dart";
 
 import "package:chenron/shared/constants/durations.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 
 import "package:shared_preferences/shared_preferences.dart";
 import "package:signals/signals_flutter.dart";

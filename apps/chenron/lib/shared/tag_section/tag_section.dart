@@ -1,7 +1,7 @@
 import "package:chenron/shared/section_card/section_card.dart";
 import "package:chenron/shared/suggestions/filing_context.dart";
 import "package:chenron/shared/suggestions/tag_input.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 
 class TagSection extends StatelessWidget {
   final String? title;

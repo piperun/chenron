@@ -6,7 +6,7 @@ import "package:chenron/features/settings/models/settings_category.dart";
 import "package:chenron/features/settings/ui/settings_content_panel.dart";
 import "package:chenron/locator.dart";
 import "package:chenron/shared/dialogs/confirm_dialog.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:signals/signals_flutter.dart";
 
 class ConfigPage extends StatefulWidget {

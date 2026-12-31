@@ -1,4 +1,4 @@
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:database/models/item.dart";
 import "package:chenron/shared/item_display/widgets/viewer_item/unified_item.dart";
 

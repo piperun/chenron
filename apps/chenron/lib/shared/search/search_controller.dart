@@ -1,4 +1,4 @@
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:signals/signals.dart";
 
 /// A hybrid search controller that combines Flutter's TextEditingController

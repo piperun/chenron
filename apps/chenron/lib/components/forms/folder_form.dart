@@ -5,7 +5,7 @@ import "package:chenron/shared/tag_section/tag_section.dart";
 import "package:chenron/shared/color_picker/color_picker_field.dart";
 import "package:chenron/features/create/folder/widgets/folder_parent_section.dart";
 import "package:database/database.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:chenron/utils/validation/folder_validator.dart";
 import "package:chenron/features/create/folder/services/folder_persistence_service.dart";
 import "package:signals/signals.dart";

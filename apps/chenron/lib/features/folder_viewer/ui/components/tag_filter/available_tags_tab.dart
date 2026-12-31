@@ -1,5 +1,5 @@
 import "package:database/database.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:chenron/shared/theme/theme_corners.dart";
 
 class AvailableTagsTab extends StatelessWidget {

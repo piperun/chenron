@@ -1,4 +1,4 @@
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 
 /// Action buttons for link table (Delete Selected, Clear All)
 class LinkTableActions extends StatelessWidget {

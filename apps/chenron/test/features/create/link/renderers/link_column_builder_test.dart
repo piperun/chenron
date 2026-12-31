@@ -1,64 +1,56 @@
+import "package:chenron/components/tables/item_table.dart";
 import "package:chenron/features/create/link/models/link_entry.dart";
 import "package:chenron/features/create/link/renderers/link_column_builder.dart";
-import "package:flutter/material.dart";
+import "package:chenron/notifiers/item_table_notifier.dart";
 import "package:flutter_test/flutter_test.dart";
-import "package:trina_grid/trina_grid.dart";
+import "package:material_ui/material_ui.dart";
 
 void main() {
-  group("LinkColumnBuilder.findEntry", () {
-    const keyA = ValueKey<String>("a");
-    const keyB = ValueKey<String>("b");
-    const entries = [
-      LinkEntry(key: keyA, url: "https://a.example"),
-      LinkEntry(key: keyB, url: "https://b.example"),
-    ];
+  const entry = LinkEntry(
+    key: ValueKey("a"),
+    url: "https://a.example",
+    tags: ["dart"],
+    folderIds: ["f1"],
+    isArchived: true,
+  );
 
-    test("returns the matching entry", () {
-      expect(LinkColumnBuilder.findEntry(entries, keyA)?.url,
-          "https://a.example");
-      expect(LinkColumnBuilder.findEntry(entries, keyB)?.url,
-          "https://b.example");
-    });
+  testWidgets("shows a link with its tags, folders and actions",
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1200, 400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final notifier = ItemTableNotifier();
+    addTearDown(notifier.dispose);
+    final edited = <Key>[];
+    final deleted = <Key>[];
 
-    test("returns null for a key no longer present (does not throw)", () {
-      // A row can outlive its entry: the entry was removed from `entries`
-      // while the grid still holds the row. Looking that key up must not throw.
-      const staleKey = ValueKey<String>("removed");
-      expect(() => LinkColumnBuilder.findEntry(entries, staleKey),
-          returnsNormally);
-      expect(LinkColumnBuilder.findEntry(entries, staleKey), isNull);
-    });
-
-    test("returns null against an empty entry list", () {
-      expect(LinkColumnBuilder.findEntry(const [], keyA), isNull);
-    });
-  });
-
-  group("LinkColumnBuilder.build", () {
-    testWidgets("produces the full column set", (tester) async {
-      late List<TrinaColumn> columns;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Builder(
-            builder: (context) {
-              columns = LinkColumnBuilder.build(
-                entries: const [
-                  LinkEntry(key: ValueKey("a"), url: "https://a.example"),
-                ],
-                theme: Theme.of(context),
-                context: context,
-                folderNames: const {},
-                globalTags: const {},
-                onEdit: (_) {},
-                onDelete: (_) {},
-              );
-              return const SizedBox.shrink();
-            },
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: ItemTable<LinkEntry>(
+          label: "Links",
+          items: const [entry],
+          idOf: (entry) => entry.key,
+          columns: LinkColumnBuilder.build(
+            folderNames: const {"f1": "Reading"},
+            globalTags: const {"dart", "global"},
+            onEdit: edited.add,
+            onDelete: deleted.add,
           ),
+          sortKeys: LinkColumnBuilder.sortKeys,
+          notifier: notifier,
         ),
-      );
+      ),
+    ));
 
-      expect(columns, hasLength(6));
-    });
+    expect(find.text("https://a.example"), findsOneWidget);
+    expect(find.text("#dart"), findsOneWidget, reason: "not once per source");
+    expect(find.text("#global"), findsOneWidget);
+    expect(find.text("Reading"), findsOneWidget);
+    expect(find.text("Yes"), findsOneWidget);
+
+    await tester.tap(find.byTooltip("Edit"));
+    await tester.tap(find.byTooltip("Delete"));
+    expect(edited, [entry.key]);
+    expect(deleted, [entry.key]);
+    expect(notifier.checked.value, isEmpty, reason: "a button isn't the row");
   });
 }

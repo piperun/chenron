@@ -1,5 +1,5 @@
 // --- Fallback Error App --- (Optional, but good practice)
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 
 class ErrorApp extends StatelessWidget {
   final Object error;

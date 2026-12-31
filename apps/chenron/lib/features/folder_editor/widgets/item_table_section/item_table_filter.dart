@@ -1,4 +1,4 @@
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:signals/signals_flutter.dart";
 import "package:chenron/features/folder_editor/widgets/item_section/item_section_notifier.dart";
 

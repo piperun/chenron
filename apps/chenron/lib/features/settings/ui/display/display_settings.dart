@@ -2,7 +2,7 @@ import "package:chenron/features/settings/coordinator/settings_coordinator.dart"
 import "package:chenron/features/settings/state/display_settings.dart";
 import "package:chenron/locator.dart";
 import "package:chenron/shared/utils/time_formatter.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:signals/signals_flutter.dart";
 
 class DisplaySettingsPanel extends SignalWidget {

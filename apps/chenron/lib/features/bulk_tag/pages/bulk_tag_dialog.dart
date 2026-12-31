@@ -8,7 +8,7 @@ import "package:chenron/utils/validation/tag_validator.dart";
 import "package:chenron/shared/theme/theme_corners.dart";
 import "package:database/database.dart";
 import "package:database/features.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:signals/signals.dart";
 import "package:vibe/vibe.dart";
 

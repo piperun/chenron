@@ -7,7 +7,7 @@ import 'dart:async' as _i5;
 
 import 'package:chenron/features/theme/state/theme_notifier.dart' as _i3;
 import 'package:database/database.dart' as _i6;
-import 'package:flutter/material.dart' as _i4;
+import 'package:material_ui/material_ui.dart' as _i4;
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:signals/signals_flutter.dart' as _i2;
 

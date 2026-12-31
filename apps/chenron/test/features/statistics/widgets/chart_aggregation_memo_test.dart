@@ -1,4 +1,4 @@
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:database/features.dart";
 import "package:chenron/features/statistics/widgets/activity_timeline_chart.dart";

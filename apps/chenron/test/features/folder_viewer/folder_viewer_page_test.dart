@@ -1,6 +1,6 @@
 import "dart:async";
 
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:chenron/features/create/link/pages/create_link.dart";
 import "package:chenron/features/folder_viewer/pages/folder_viewer_page.dart";
@@ -22,7 +22,6 @@ import "package:get_it/get_it.dart";
 import "package:flutter/services.dart";
 import "package:shared_preferences/shared_preferences.dart";
 
-import "../../support/leaks.dart";
 import "../../support/shortcuts.dart";
 
 class _MockAppDatabaseLifecycle extends AppDatabaseLifecycle {
@@ -296,7 +295,7 @@ void main() {
       expect(folder.items.whereType<LinkItem>().map((link) => link.url),
           ["https://here.example.com"]);
       expect(find.textContaining("here.example.com"), findsWidgets);
-    }, experimentalLeakTesting: ignoreGridLeaks);
+    });
 
     testWidgets("folder filters replace the query without loading all rows",
         (tester) async {

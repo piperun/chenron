@@ -5,7 +5,7 @@ import "package:chenron/shared/search/search_features.dart";
 import "package:chenron/shared/search/search_controller.dart";
 import "package:chenron/shared/search/search_history.dart";
 import "package:chenron/shared/utils/debouncer.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 
 /// Manages search features through composition
 ///

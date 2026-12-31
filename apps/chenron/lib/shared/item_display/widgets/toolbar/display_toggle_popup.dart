@@ -2,7 +2,7 @@ import "package:chenron/features/settings/coordinator/settings_coordinator.dart"
 import "package:chenron/locator.dart";
 import "package:chenron/shared/item_display/widgets/toolbar/toolbar_button_style.dart";
 import "package:chenron/shared/theme/theme_corners.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:signals/signals_flutter.dart";
 
 class DisplayTogglePopup extends StatelessWidget {

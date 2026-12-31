@@ -1,4 +1,4 @@
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:chenron/features/folder_editor/pages/folder_editor.dart";
 import "package:chenron_mockups/chenron_mockups.dart";
@@ -8,7 +8,6 @@ import "package:database/features.dart";
 import "package:flutter/services.dart";
 import "package:get_it/get_it.dart";
 
-import "../../support/leaks.dart";
 import "../../support/shortcuts.dart";
 
 class _MockAppDatabaseLifecycle extends AppDatabaseLifecycle {
@@ -267,7 +266,7 @@ void main() {
 
         expect(saves, 1);
         expect((await mockDb.getFolder(testFolderId))!.data.title, "New Title");
-      }, experimentalLeakTesting: ignoreGridLeaks);
+      });
 
       testWidgets("success snackbar displays after save", (tester) async {
         await tester.pumpWidget(buildEditor(

@@ -1,6 +1,6 @@
 import "package:chenron/features/bulk_tag/models/bulk_tag_result.dart";
 import "package:chenron/features/bulk_tag/widgets/tag_row.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 
 class BulkTagList extends StatelessWidget {
   final List<String> tagNames;

@@ -6,7 +6,7 @@ import "package:chenron/shared/search/suggestions_overlay.dart";
 import "package:chenron/shared/shortcuts/app_shortcuts.dart";
 import "package:database/database.dart";
 import "package:core/patterns/include_options.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:chenron/locator.dart";
 import "package:chenron/shared/theme/theme_corners.dart";
 import "package:signals/signals_flutter.dart";

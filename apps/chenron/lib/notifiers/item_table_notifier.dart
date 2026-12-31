@@ -1,68 +1,23 @@
-import "package:database/models/item.dart";
-import "package:flutter/material.dart";
 import "package:signals/signals.dart";
-import "package:trina_grid/trina_grid.dart";
 
-/// Generic notifier for managing table state and interactions
+/// The checked rows of a table, by the id of their items.
 ///
-/// This notifier handles state management for any type of table (links, documents, etc.)
-/// and provides a bridge between the UI and the TrinaGrid state manager.
-class ItemTableNotifier<T> {
-  TrinaGridStateManager? _stateManager;
+/// An item that leaves the table stays in here, so callers look for the
+/// checked ones among the items they show.
+class ItemTableNotifier {
+  final Signal<Set<Object>> checked = signal(const <Object>{});
 
-  TrinaGridStateManager? get stateManager => _stateManager;
+  bool isChecked(Object id) => checked.value.contains(id);
 
-  final Signal<bool> hasCheckedRows = signal(false);
+  void toggle(Object id) => setChecked([id], isChecked: !isChecked(id));
 
-  void setStateManager(TrinaGridStateManager stateManager) {
-    _stateManager = stateManager;
+  void setChecked(Iterable<Object> ids, {required bool isChecked}) {
+    checked.value = isChecked
+        ? {...checked.value, ...ids}
+        : checked.value.difference(ids.toSet());
   }
 
-  void handleRowChecked(TrinaGridOnRowCheckedEvent event) {
-    // isChecked is nullable; a header "select all" event arrives with a null
-    // value in the indeterminate case. Treat null as unchecked.
-    hasCheckedRows.value = event.isChecked ?? false;
-  }
+  void clear() => checked.value = const <Object>{};
 
-  void removeSelectedRows() {
-    if (_stateManager == null) return;
-    final selectedRows = _stateManager!.checkedRows;
-    _stateManager!.removeRows(selectedRows);
-    hasCheckedRows.value = false;
-  }
-
-  void dispose() {
-    hasCheckedRows.dispose();
-  }
-
-  List<TrinaRow<dynamic>> getRows(List<FolderItem> items) {
-    return items.map((item) {
-      return item.map(
-        link: (linkItem) => TrinaRow<dynamic>(
-          key: ValueKey(linkItem.itemId ?? linkItem.id ?? ""),
-          cells: {
-            "url": TrinaCell(value: linkItem.url),
-            "comment": TrinaCell(value: ""),
-            "tags": TrinaCell(value: linkItem.tags),
-          },
-        ),
-        document: (docItem) => TrinaRow<dynamic>(
-          key: ValueKey(docItem.itemId ?? docItem.id ?? ""),
-          cells: {
-            "url": TrinaCell(value: docItem.filePath),
-            "comment": TrinaCell(value: docItem.title),
-            "tags": TrinaCell(value: docItem.tags),
-          },
-        ),
-        folder: (folderItem) => TrinaRow<dynamic>(
-          key: ValueKey(folderItem.itemId ?? folderItem.id ?? ""),
-          cells: {
-            "url": TrinaCell(value: folderItem.folderId),
-            "comment": TrinaCell(value: ""),
-            "tags": TrinaCell(value: folderItem.tags),
-          },
-        ),
-      );
-    }).toList();
-  }
+  void dispose() => checked.dispose();
 }
