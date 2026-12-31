@@ -12,6 +12,8 @@ include: package:flutter_lints/flutter.yaml
 analyzer:
   exclude:
     - archived/**
+    # Generated, with its own style.
+    - "**/*.mood.dart"
     # `flutter pub get` and `flutter analyze` append these themselves, every
     # run. They are committed so the tree stays clean afterwards — delete them
     # and the next run puts them back, leaving a modified tracked file in

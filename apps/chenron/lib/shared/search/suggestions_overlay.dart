@@ -270,10 +270,11 @@ class _SuggestionsOverlayState extends State<SuggestionsOverlay> {
                                 borderRadius: context.buttonRadius,
                               ),
                               leading: Icon(item.icon),
-                              title: RichText(
-                                text: TextSpan(
+                              // In the tile's own style, which is readable
+                              // on a selected tile too.
+                              title: Text.rich(
+                                TextSpan(
                                   children: TextHighlighter.highlight(
-                                    context,
                                     item.title,
                                     item.searchText,
                                   ),
@@ -286,7 +287,9 @@ class _SuggestionsOverlayState extends State<SuggestionsOverlay> {
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         fontSize: 12,
-                                        color: colorScheme.onSurfaceVariant,
+                                        color: isSelected
+                                            ? colorScheme.onPrimaryContainer
+                                            : colorScheme.onSurfaceVariant,
                                       ),
                                     )
                                   : null,

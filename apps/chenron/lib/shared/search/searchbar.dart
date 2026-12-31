@@ -1,3 +1,4 @@
+import "package:chenron/components/search_field.dart";
 import "package:chenron/shared/constants/durations.dart";
 import "package:chenron/shared/search/search_controller.dart";
 import "package:chenron/shared/search/search_features.dart";
@@ -8,7 +9,7 @@ import "package:database/database.dart";
 import "package:core/patterns/include_options.dart";
 import "package:material_ui/material_ui.dart";
 import "package:chenron/locator.dart";
-import "package:chenron/shared/theme/theme_corners.dart";
+import "package:mood_ui/mood_ui.dart";
 import "package:signals/signals_flutter.dart";
 
 /// Global search bar with suggestions, history, and navigation
@@ -118,37 +119,16 @@ class _GlobalSearchBarView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return SearchBar(
+    return SearchField(
+      label: "Search",
       controller: controller.textController,
       focusNode: controller.focusNode,
-      hintText: AppShortcut.search.hint("Search across all items..."),
-      leading: const Icon(Icons.search),
       // Looked up on use: pages register their handler after this is built.
-      onSubmitted: (value) => controller.onSubmitted?.call(value),
-      trailing: [
-        SignalBuilder(builder: (context) {
-          final hasQuery = controller.query.value.isNotEmpty;
-          return hasQuery
-              ? IconButton(
-                  icon: const Icon(Icons.clear),
-                  tooltip: "Clear search",
-                  onPressed: controller.clear,
-                )
-              : const SizedBox.shrink();
-        }),
-      ],
-      onChanged: controller.updateSignal,
-      padding: const WidgetStatePropertyAll<EdgeInsets>(
-        EdgeInsets.symmetric(horizontal: 16.0),
-      ),
-      shape: WidgetStatePropertyAll(
-        RoundedRectangleBorder(borderRadius: context.inputRadius),
-      ),
-      elevation: const WidgetStatePropertyAll(0),
-      backgroundColor: WidgetStatePropertyAll(colorScheme.surfaceContainerLow),
-      side: WidgetStatePropertyAll(
-        BorderSide(color: colorScheme.outline.withValues(alpha: 0.3)),
+      onSearch: (query) => controller.onSubmitted?.call(query),
+      configuration: MoodInputConfiguration(
+        placeholder: AppShortcut.search.hint("Search across all items..."),
+        // It is in the app bar, which has no room for a line below it.
+        reserveMessageSpace: false,
       ),
     );
   }

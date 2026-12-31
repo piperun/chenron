@@ -14,8 +14,7 @@ import "package:url_launcher/url_launcher.dart";
 class GlobalSuggestionBuilder {
   final Signal<AppDatabaseLifecycle> db;
   final BuildContext context;
-  final SearchController? controller;
-  final SearchBarController? queryController;
+  final SearchBarController queryController;
   final Future<void> Function({
     required String type,
     required String id,
@@ -25,15 +24,14 @@ class GlobalSuggestionBuilder {
   GlobalSuggestionBuilder({
     required this.db,
     required this.context,
-    this.controller,
-    this.queryController,
+    required this.queryController,
     this.onItemSelected,
   });
 
   Future<List<SuggestionData>> buildSuggestions() async {
     final handler = db.value;
     final appDb = handler.appDatabase;
-    final query = queryController?.query.value ?? controller?.text ?? "";
+    final query = queryController.query.value;
 
     // Check for tag autocomplete: #partial at the end of query
     final tagSuggestions = await _buildTagSuggestions(appDb, query);
@@ -77,7 +75,7 @@ class GlobalSuggestionBuilder {
     final searchMatcher = SearchMatcher(query);
     final suggestionFactory = SuggestionFactory(
       context,
-      controller,
+      query,
       onItemSelected,
     );
 
@@ -149,14 +147,12 @@ class GlobalSuggestionBuilder {
 
     if (!context.mounted) return [];
 
-    final queryController = this.queryController;
     return tags.take(10).map((tag) {
       return SuggestionData(
         icon: Icons.sell,
         title: tag.data.name,
         searchText: partial,
         onTap: () {
-          if (queryController == null) return;
           // Replace the #partial with the full #tagName
           final before = query.substring(0, tagMatch.start);
           final completed = "$before#${tag.data.name} ";
@@ -189,7 +185,9 @@ class GlobalSuggestionBuilder {
 
 class SuggestionFactory {
   final BuildContext context;
-  final SearchController? controller;
+
+  /// The part to highlight in what is found.
+  final String searchText;
   final Future<void> Function({
     required String type,
     required String id,
@@ -198,7 +196,7 @@ class SuggestionFactory {
 
   SuggestionFactory(
     this.context,
-    this.controller,
+    this.searchText,
     this.onItemSelected,
   );
 
@@ -206,7 +204,7 @@ class SuggestionFactory {
     return SuggestionData(
       icon: Icons.folder,
       title: folder.data.title,
-      searchText: controller?.text ?? "",
+      searchText: searchText,
       onTap: () => _handleFolderNavigation(
         folder.data.id,
         folder.data.title,
@@ -222,7 +220,7 @@ class SuggestionFactory {
       icon: Icons.link,
       title: displayTitle,
       subtitle: subtitle,
-      searchText: controller?.text ?? "",
+      searchText: searchText,
       onTap: () => _handleUrlLaunch(
         link.data.path,
         displayTitle,
@@ -234,7 +232,7 @@ class SuggestionFactory {
     return SuggestionData(
       icon: Icons.description,
       title: document.data.title,
-      searchText: controller?.text ?? "",
+      searchText: searchText,
       onTap: () => _handleDocumentOpen(
         document.data.id,
         document.data.title,
@@ -247,7 +245,7 @@ class SuggestionFactory {
       icon: Icons.link,
       title: metadata.title ?? metadata.url,
       subtitle: metadata.url,
-      searchText: controller?.text ?? "",
+      searchText: searchText,
       onTap: () => _handleUrlLaunch(
         metadata.url,
         metadata.title ?? metadata.url,

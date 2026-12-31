@@ -1,45 +1,27 @@
 import "package:material_ui/material_ui.dart";
 
 class TextHighlighter {
-  static List<TextSpan> highlight(
-      BuildContext context, String text, String query) {
-    final ThemeData theme = Theme.of(context);
-    final TextStyle baseStyle = DefaultTextStyle.of(context).style;
+  static const _matchStyle = TextStyle(fontWeight: FontWeight.bold);
 
-    if (query.isEmpty) return [TextSpan(text: text, style: baseStyle)];
-
-    final matches = query.toLowerCase().allMatches(text.toLowerCase());
-    if (matches.isEmpty) return [TextSpan(text: text, style: baseStyle)];
+  /// [text] in parts, with each match of [query] in bold.
+  static List<TextSpan> highlight(String text, String query) {
+    if (query.isEmpty) return [TextSpan(text: text)];
 
     final spans = <TextSpan>[];
-    int lastMatchEnd = 0;
-
-    final highlightStyle = baseStyle.copyWith(
-      fontWeight: FontWeight.bold,
-      backgroundColor:
-          theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
-      color: theme.colorScheme.primary,
-      decoration: TextDecoration.underline,
-      decorationColor: theme.colorScheme.primary,
-    );
-
-    for (final match in matches) {
+    var lastMatchEnd = 0;
+    for (final match in RegExp(
+      RegExp.escape(query),
+      caseSensitive: false,
+    ).allMatches(text)) {
       if (match.start != lastMatchEnd) {
-        spans.add(TextSpan(
-            text: text.substring(lastMatchEnd, match.start), style: baseStyle));
+        spans.add(TextSpan(text: text.substring(lastMatchEnd, match.start)));
       }
-      spans.add(TextSpan(
-        text: text.substring(match.start, match.end),
-        style: highlightStyle,
-      ));
+      spans.add(TextSpan(text: match.group(0), style: _matchStyle));
       lastMatchEnd = match.end;
     }
-
     if (lastMatchEnd != text.length) {
-      spans.add(TextSpan(text: text.substring(lastMatchEnd), style: baseStyle));
+      spans.add(TextSpan(text: text.substring(lastMatchEnd)));
     }
-
     return spans;
   }
 }
-

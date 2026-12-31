@@ -1,4 +1,5 @@
 import "package:cache_manager/cache_manager.dart";
+import "package:chenron/components/search_field.dart";
 import "package:chenron/features/create/link/pages/create_link.dart";
 import "package:chenron/features/settings/coordinator/settings_coordinator.dart";
 import "package:chenron/features/settings/pages/configuration.dart";
@@ -111,7 +112,7 @@ void main() {
       .singleWhere((field) => field.focusNode.hasFocus)
       .controller;
 
-  final search = find.byType(SearchBar);
+  final search = find.byType(SearchField);
 
   testWidgets("Ctrl+K goes to the search, ready to type over it",
       (tester) async {
@@ -192,10 +193,10 @@ void main() {
     expect(find.text("Search across all items... (Ctrl+L)"), findsOneWidget);
     await pressShortcut(tester, LogicalKeyboardKey.keyK);
     await tester.pump();
-    expect(tester.widget<SearchBar>(search).focusNode!.hasFocus, isFalse);
+    expect(tester.widget<SearchField>(search).focusNode!.hasFocus, isFalse);
     await pressShortcut(tester, LogicalKeyboardKey.keyL);
     await tester.pump();
-    expect(tester.widget<SearchBar>(search).focusNode!.hasFocus, isTrue);
+    expect(tester.widget<SearchField>(search).focusNode!.hasFocus, isTrue);
     await closeApp(tester);
   });
 

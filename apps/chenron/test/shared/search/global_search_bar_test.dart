@@ -1,3 +1,4 @@
+import "package:chenron/components/search_field.dart";
 import "package:chenron/shared/search/search_controller.dart";
 import "package:chenron/shared/search/searchbar.dart";
 import "package:chenron_mockups/chenron_mockups.dart";
@@ -68,7 +69,7 @@ void main() {
     final submitted = <String>[];
     controller.onSubmitted = submitted.add;
 
-    await tester.enterText(find.byType(SearchBar), "#dart");
+    await tester.enterText(find.byType(SearchField), "#dart");
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await settle(tester);
 
@@ -88,7 +89,7 @@ void main() {
       await mockDb.createTestFolder(title: "Search me $i");
     }
     await pumpBar(tester);
-    await tester.enterText(find.byType(SearchBar), "Search");
+    await tester.enterText(find.byType(SearchField), "Search");
     await settle(tester);
     ListTile selected() => tester
         .widgetList<ListTile>(find.byType(ListTile))
@@ -113,5 +114,70 @@ void main() {
     await tester.pump();
     expect(find.byType(ListView), findsNothing);
     expect(await tester.sendKeyEvent(LogicalKeyboardKey.enter), isFalse);
+  });
+
+  testWidgets("the button in the field submits too, the other one empties it",
+      (tester) async {
+    await pumpBar(tester);
+    final submitted = <String>[];
+    controller.onSubmitted = submitted.add;
+    await tester.enterText(find.byType(SearchField), "dart");
+    await settle(tester);
+
+    await tester.tap(find.byIcon(Icons.arrow_forward));
+    await settle(tester);
+    expect(submitted, ["dart"]);
+
+    await tester.tap(find.bySemanticsLabel(RegExp("^Clear")));
+    await settle(tester);
+    expect(controller.query.value, isEmpty);
+    expect(submitted, ["dart"]);
+  });
+
+  testWidgets("marks what was searched for in the suggestions", (tester) async {
+    await mockDb.createTestFolder(title: "Weekend recipes");
+    await pumpBar(tester);
+    await tester.enterText(find.byType(SearchField), "RECI");
+    await settle(tester);
+
+    final parts = <String, FontWeight?>{};
+    tester
+        .widget<RichText>(find.descendant(
+          of: find.byType(ListTile),
+          matching: find.text("Weekend recipes", findRichText: true),
+        ))
+        .text
+        .visitChildren((span) {
+      if (span is TextSpan && span.text != null) {
+        parts[span.text!] = span.style?.fontWeight;
+      }
+      return true;
+    });
+    expect(parts, {
+      "Weekend ": null,
+      "reci": FontWeight.bold,
+      "pes": null,
+    });
+  });
+
+  testWidgets("a selected suggestion is in the color for its background",
+      (tester) async {
+    await mockDb.createTestFolder(title: "Weekend recipes");
+    await pumpBar(tester);
+    await tester.enterText(find.byType(SearchField), "Week");
+    await settle(tester);
+    final title = find.descendant(
+      of: find.byType(ListTile),
+      matching: find.text("Weekend recipes", findRichText: true),
+    );
+    final colors = Theme.of(tester.element(title)).colorScheme;
+    Color? color() => tester.widget<RichText>(title).text.style?.color;
+    expect(color(), colors.onSurface);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await settle(tester);
+
+    expect(tester.widget<ListTile>(find.byType(ListTile)).selected, isTrue);
+    expect(color(), colors.onPrimaryContainer);
   });
 }

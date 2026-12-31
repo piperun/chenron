@@ -108,6 +108,11 @@ dev_dependencies:
   build_runner: ^2.4.15
   benchmark_harness: ^2.3.1
   freezed: ^3.0.0-0.0.dev
+  mood_builder:
+    git:
+      url: https://codeberg.org/0xdev/dashpub
+      path: packages/mood_builder
+      ref: 282cddc27ba0ed48ddcd14636a98c6938d1fc8a2
   source_gen: ^4.1.1
   leak_tracker_flutter_testing: any
   flutter_test:
