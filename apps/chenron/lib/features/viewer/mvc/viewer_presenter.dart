@@ -78,6 +78,7 @@ class ViewerPresenter {
         tagFilterState = tagFilterState ?? TagFilterNotifier(),
         _ownsSearchFilter = searchFilter == null,
         _ownsTagFilterState = tagFilterState == null,
+        _ownsSelectionState = selectionState == null,
         _folderId = folderId,
         selectionState = selectionState ??
             CatalogSelectionState<ViewerItemKey, ViewerQuery>(),
@@ -109,6 +110,7 @@ class ViewerPresenter {
 
   final bool _ownsSearchFilter;
   final bool _ownsTagFilterState;
+  final bool _ownsSelectionState;
   final String? _folderId;
   void Function()? _disposeQueryEffect;
   void Function()? _disposeSummarySelectionEffect;
@@ -227,7 +229,7 @@ class ViewerPresenter {
     _disposeCountSelectionEffect = null;
     pageSource.dispose();
     query.dispose();
-    selectionState.dispose();
+    if (_ownsSelectionState) selectionState.dispose();
     selectedTypes.dispose();
     viewMode.dispose();
     sortMode.dispose();

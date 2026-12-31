@@ -670,17 +670,20 @@ void main() {
 
   testWidgets("manual selection cap explains how to select the full result",
       (tester) async {
-    _unmountAfterTest(tester);
     await _useWideSurface(tester);
     repository = _PagedRepository()
       ..totalItemCount = 2
       ..pageRows = <FolderItem>[_folderItem(0), _folderItem(1)];
+    final selectionState = CatalogSelectionState<ViewerItemKey, ViewerQuery>(
+      maxManualKeys: 1,
+    );
+    addTearDown(selectionState.dispose);
     presenter = ViewerPresenter(
       repository: repository,
-      selectionState: CatalogSelectionState<ViewerItemKey, ViewerQuery>(
-        maxManualKeys: 1,
-      ),
+      selectionState: selectionState,
     );
+    addTearDown(presenter.dispose);
+    _unmountAfterTest(tester);
     await presenter.init();
 
     await tester.pumpWidget(_host(

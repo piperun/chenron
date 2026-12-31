@@ -316,6 +316,35 @@ void main() {
     expect(presenter.pageSource.revision.disposed, isTrue);
   });
 
+  test("dispose leaves injected selection state to its caller", () async {
+    final selectionState = CatalogSelectionState<ViewerItemKey, ViewerQuery>();
+    addTearDown(() {
+      if (!selectionState.selection.disposed) selectionState.dispose();
+    });
+    presenter = ViewerPresenter(
+      repository: repository,
+      selectionState: selectionState,
+    );
+    await presenter.init();
+    expect(repository.activeSubscriptions, 1);
+
+    final changes = <CatalogSelection<ViewerItemKey, ViewerQuery>>[];
+    addTearDown(selectionState.selection.subscribe(changes.add));
+
+    presenter.dispose();
+    await presenter.pageSource.invalidationCancellation;
+
+    expect(repository.activeSubscriptions, 0);
+    expect(selectionState.selection.disposed, isFalse);
+
+    changes.clear();
+    const key = (type: FolderItemType.link, id: "injected-selection");
+    selectionState.toggle(key);
+    expect(selectionState.isSelected(key), isTrue);
+    expect(changes, hasLength(1));
+    expect(changes.single, same(selectionState.value));
+  });
+
   test("dispose is idempotent", () async {
     presenter = ViewerPresenter(repository: repository);
     await presenter.init();
